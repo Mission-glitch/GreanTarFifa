@@ -1099,6 +1099,7 @@
         calendarMonth: 0,
         calendarEvents: {}, // { absoluteDay: { template, reqLevel } }
         selectedCalendarDay: null,
+        calendarReturnPhase: null,
         // Tutorial mode (2 rounds before real game)
         inTutorial: false,
         tutorialRound: 0,
@@ -1125,6 +1126,7 @@
         hudRound: document.getElementById("hud-round"),
         hudEventName: document.getElementById("hud-event-name"),
         budgetAmount: document.getElementById("budget-amount"),
+        btnHudCalendar: document.getElementById("btn-hud-calendar"),
         viewerCounterWrap: document.querySelector(".viewer-counter"),
         viewerCount: document.getElementById("viewer-count"),
         timerContainer: document.getElementById("timer-container"),
@@ -1638,7 +1640,12 @@
         `;
     }
 
-    function openCalendarModal() {
+    function openCalendarModal(fromInGame = false) {
+        if (fromInGame && state.phase !== "calendar") {
+            state.calendarReturnPhase = state.phase;
+        } else if (!fromInGame) {
+            state.calendarReturnPhase = null;
+        }
         state.phase = "calendar";
         ensureMonthCalendar(state.day);
         const monthStartDay = (state.calendarMonth - 1) * 28 + 1;
@@ -1677,14 +1684,30 @@
 
             cell.addEventListener("click", () => {
                 state.selectedCalendarDay = absDay;
-                openCalendarModal();
+                openCalendarModal(Boolean(state.calendarReturnPhase));
             });
             dom.calendarGrid.appendChild(cell);
         }
 
         renderCalendarDetail(state.selectedCalendarDay);
+        const inGameMode = Boolean(state.calendarReturnPhase);
+        dom.btnCalBack.textContent = inGameMode ? "← กลับไปสตรีมต่อ" : "← กลับหน้า PLAY";
+        dom.btnCalShop.classList.toggle("hidden", inGameMode);
+        document.querySelector(".menu-tabs").classList.toggle("hidden", inGameMode);
         dom.mainMenuScreen.classList.remove("hidden");
         setActiveMenuTab("calendar");
+    }
+
+    function closeCalendarModal() {
+        document.querySelector(".menu-tabs").classList.remove("hidden");
+        if (state.calendarReturnPhase) {
+            const prevPhase = state.calendarReturnPhase;
+            state.calendarReturnPhase = null;
+            state.phase = prevPhase;
+            dom.mainMenuScreen.classList.add("hidden");
+            return;
+        }
+        openHomeHub();
     }
 
     function getPcViewerMult() {
@@ -3185,10 +3208,16 @@
 
     dom.tabCalendar.addEventListener("click", () => {
         sfx.ensureCtx();
-        openCalendarModal();
+        openCalendarModal(false);
     });
 
-    dom.btnCalBack.addEventListener("click", openHomeHub);
+    dom.btnHudCalendar.addEventListener("click", () => {
+        if (state.phase === "live") return; // ระหว่างจับเวลา 15 วิ ไม่ให้เปิดบังหน้าจอ
+        sfx.ensureCtx();
+        openCalendarModal(true);
+    });
+
+    dom.btnCalBack.addEventListener("click", closeCalendarModal);
     dom.btnCalShop.addEventListener("click", () => {
         sfx.ensureCtx();
         openShopModal();
