@@ -200,7 +200,6 @@
         "ฝนตกเน็ตเริ่มแปลกๆ ละบ้านผม",
         "เปิดฟังเป็นเพื่อนตอนปั่นงานครับพี่",
         "มาช้าแต่มานะครับพี่ปุ๋ย",
-        "ลุงกั๊ก555",
         "เออ จริงของพี่ปุ๋ย",
         "นั่งฟังเพลินๆ ครับคืนนี้"
     ];
@@ -243,7 +242,7 @@
                 { text: "ฟังแล้วง่วงฉิบหาย เลิกคุยเหอะ", replyType: "sleepy" },
                 { text: "ขี้อวดจังวะ ทำตัวเป็นผู้รู้", replyType: "know_it_all" },
                 { text: "ยืดเยื้อฉิบหาย ใครจะมานั่งฟัง", replyType: "talk_boring" },
-                { text: "มั่วแล้วลุง ไม่รู้จริงอย่าพูดดิ๊", replyType: "know_it_all" },
+                { text: "มั่วแล้วพี่ ไม่รู้จริงอย่าพูดดิ๊", replyType: "know_it_all" },
                 { text: "เปิดสตรีมมานั่งบ่นเหรอวะ น่าเบื่อ", replyType: "talk_boring" },
                 { text: "เมื่อไหร่จะเล่นเกมวะ รำคาญเสียงพูด", replyType: "go_play_game" }
             ],
@@ -258,7 +257,7 @@
                 { text: "Stop yapping bro", replyType: "eng_yap" },
                 { text: "Boring talk zzz", replyType: "eng_insult" },
                 { text: "Nobody cares lol", replyType: "eng_insult" },
-                { text: "Go sleep old man", replyType: "eng_sleep" },
+                { text: "Go sleep bro", replyType: "eng_sleep" },
                 { text: "Worst stream ever zzz", replyType: "eng_insult" },
                 { text: "Bro talks too much omg", replyType: "eng_yap" }
             ]
@@ -425,6 +424,33 @@
         }
     };
 
+    // แชทภาษาเกาหลี (เริ่มโผล่ตั้งแต่ Day 2 เป็นต้นไป ความถี่ไม่มากนัก — ปลดล็อกตัวแปลหลังจบ Day 2!)
+    const KOREAN_USERNAMES = [
+        "kim_minsu", "seoul_gamer", "hyeon99", "park_gg",
+        "jimin_kr", "tae_kr", "busan_boy", "kr_viewer77", "minji_02", "junho_play"
+    ];
+
+    const KOREAN_SAFE_CHATS = [
+        { text: "안녕하세요 형님!", th: "สวัสดีครับพี่ชาย!", anyContext: true },
+        { text: "오늘 방송 재밌네요 ㅋㅋㅋ", th: "ไลฟ์วันนี้สนุกจังครับ 555", anyContext: true },
+        { text: "형님 화이팅!", th: "สู้ๆ ครับพี่!", anyContext: true },
+        { text: "목소리 좋으시네요", th: "เสียงดีจังเลยครับ", anyContext: true },
+        { text: "한국에서 보고 있어요!", th: "ดูจากเกาหลีอยู่ครับ!", anyContext: true },
+        { text: "ㅋㅋㅋ 너무 웃겨요", th: "555 ตลกมากครับ", anyContext: true },
+        { text: "와 대박 잘하시네요", th: "ว้าว เก่งสุดยอดเลยครับ", gameOnly: true },
+        { text: "게임 재밌어 보이네요", th: "เกมดูน่าเล่นจังครับ", gameOnly: true }
+    ];
+
+    const KOREAN_TOXIC_CHATS = [
+        { text: "너무 지루해 나가야지", th: "น่าเบื่อฉิบหาย ออกดีกว่า", replyType: "kr_boring", anyContext: true },
+        { text: "방종하고 자라", th: "ปิดไลฟ์ไปนอนเถอะ", replyType: "kr_sleep", anyContext: true },
+        { text: "말만 많네 재미없어", th: "ดีแต่พูด น่าเบื่อว่ะ", replyType: "kr_boring", talkOnly: true },
+        { text: "노잼이네 딴 거 해라", th: "โคตรน่าเบื่อ ไปทำอย่างอื่นเหอะ", replyType: "kr_boring", anyContext: true },
+        { text: "게임 진짜 못하네 ㅋㅋ", th: "เล่นเกมกากจัดเลยว่ะ 55", replyType: "kr_skill", gameOnly: true },
+        { text: "노잼이네 딴 게임 해라", th: "โคตรน่าเบื่อ ไปเล่นเกมอื่นไป", replyType: "kr_boring", gameOnly: true },
+        { text: "실력 쓰레기네 ㅉㅉ", th: "ฝีมืออย่างขยะ เหอะๆ", replyType: "kr_skill", gameOnly: true }
+    ];
+
     // แชทตอนคนดูเริ่มเบื่อเพราะเล่นเกมเดิมติดกันนานๆ (ยังเป็นแชทปกติ ห้ามด่า!)
     const SAFE_BORED = [
         "พี่ปุ๋ยเล่นเกมนี้นานแล้วนะ",
@@ -518,6 +544,17 @@
         eng_insult: [
             "พิมพ์อังกฤษแล้วเท่เหรอวะไอ้ควาย ไสหัวไปช่องอื่นไป๊!",
             "ไม่ชอบก็กดปิดไปดิ๊ไอ้สัส มานั่งพิมพ์ zzz หาพระแสงอะไร!"
+        ],
+        kr_skill: [
+            "กูแปลออกนะเว้ยไอ้ควาย มาด่ากูกาก เกาหลีแล้วไงวะ ไสหัวไป!",
+            "ฝีมือขยะบ้านมึงดิ! กูเล่นของกูแบบนี้ หนักหัวมึงเหรอวะไอ้สัส!"
+        ],
+        kr_boring: [
+            "โนแจมบ้านมึงดิ! ไม่ชอบก็กดปิดไปช่องเกาหลีโน่นไป๊ ไอ้ควาย!",
+            "มาพิมพ์เกาหลีป่วนช่องกูหาพระแสงอะไร แบนแม่มเลยไอ้เหี้ย!"
+        ],
+        kr_sleep: [
+            "มึงนั่นแหละไปนอนก่อนเลยไอ้ห่า มาสั่งกูปิดไลฟ์!"
         ]
     };
 
@@ -871,6 +908,25 @@
         ]
     };
 
+    // ทักษะสตรีมเมอร์ (ปลดล็อกตามค่าคนดูเฉลี่ยที่ทำได้!)
+    const SKILL_TIERS = {
+        comedy: [
+            { name: "ตลกธรรมชาติ Lv.1", reqAvg: 350, cost: 200, critChance: 0.16, critBonus: 35, desc: "ระหว่างไลฟ์มีโอกาสติด ✨CRIT (16%) ได้คนดูพิเศษ +35 ทันที" },
+            { name: "ตลกธรรมชาติ Lv.2", reqAvg: 650, cost: 450, critChance: 0.26, critBonus: 55, desc: "ระหว่างไลฟ์มีโอกาสติด ✨CRIT (26%) ได้คนดูพิเศษ +55 ทันที" },
+            { name: "ตลกธรรมชาติ Lv.3", reqAvg: 950, cost: 800, critChance: 0.38, critBonus: 80, desc: "ระหว่างไลฟ์มีโอกาสติด ✨CRIT (38%) ได้คนดูพิเศษ +80 ทันที!" }
+        ],
+        veteran: [
+            { name: "รุ่นใหญ่ Lv.1", reqAvg: 450, cost: 250, roastBonus: 4, desc: "เวลาด่าเกรียนถูก ได้คนดูเพิ่มอีก +4 ต่อครั้ง" },
+            { name: "รุ่นใหญ่ Lv.2", reqAvg: 750, cost: 500, roastBonus: 8, desc: "เวลาด่าเกรียนถูก ได้คนดูเพิ่มอีก +8 ต่อครั้ง" },
+            { name: "รุ่นใหญ่ Lv.3", reqAvg: 1050, cost: 850, roastBonus: 12, desc: "เวลาด่าเกรียนถูก ได้คนดูเพิ่มอีก +12 ต่อครั้ง (บารมีพี่ปุ๋ย)" }
+        ],
+        entertainer: [
+            { name: "เอนเตอร์เทรนเนอร์ Lv.1", reqAvg: 550, cost: 250, boredomDamp: 0.30, desc: "เล่นเกมเดิมซ้ำๆ อัตราคนดูลดลง/นิ่งเบาลง 30%" },
+            { name: "เอนเตอร์เทรนเนอร์ Lv.2", reqAvg: 850, cost: 550, boredomDamp: 0.55, desc: "เล่นเกมเดิมซ้ำๆ อัตราคนดูลดลง/นิ่งเบาลง 55%" },
+            { name: "เอนเตอร์เทรนเนอร์ Lv.3", reqAvg: 1150, cost: 900, boredomDamp: 0.80, desc: "เล่นเกมเดิมซ้ำๆ อัตราคนดูลดลง/นิ่งเบาลงถึง 80%!" }
+        ]
+    };
+
     const DONATE_AMOUNTS = [50, 100, 150, 200, 300, 500];
     const DONATE_MESSAGES = [
         "เอาไปซื้อเข็มขัดไรเดอร์ครับพี่ปุ๋ย",
@@ -891,6 +947,104 @@
     ];
 
     // =========================================
+    // 3.6 MONTHLY CALENDAR — 6 SPECIAL EVENTS (1/สัปดาห์)
+    // =========================================
+    const CALENDAR_EVENT_TEMPLATES = [
+        {
+            id: "cal_franchise",
+            icon: "🎮",
+            shortName: "เกมยักษ์เปิดตัว",
+            name: "🎮 เกมแฟรนไชส์ยักษ์เปิดตัว!",
+            desc: "เกมภาคต่อระดับตำนานวางขายวันแรก! ต้องมีคลังเกมใหม่พร้อมเล่นถึงจะได้โบนัสอีเวนต์",
+            reqType: "games",
+            reqBaseLevel: 1,
+            reqLabel: (lv) => `คลังเกมใหม่ Lv.${lv}+`,
+            boostActivity: "aaa",
+            viewerMult: 2.35,
+            budgetBonus: 350,
+            donateChanceBonus: 0.12,
+            bonusSummary: "เล่น 🎮 เกมกระแส คนดูพุ่ง x2.35 + ไม่เบื่อทั้งวัน + โบนัสงบสตรีม +350฿"
+        },
+        {
+            id: "cal_hd_night",
+            icon: "🖥️",
+            shortName: "ไลฟ์ 4K คมชัด",
+            name: "🖥️ คืนไลฟ์มาราธอน 4K โชว์ภาพคมชัด",
+            desc: "แพลตฟอร์มดันช่องที่ภาพและเสียงระดับโปรขึ้นหน้าแรก! ต้องอัปเกรดคอมและอุปกรณ์ให้ถึงเป้า",
+            reqType: "pc",
+            reqBaseLevel: 1,
+            reqLabel: (lv) => `คอม & อุปกรณ์ Lv.${lv}+`,
+            boostActivity: null, // ทุกคอนเทนต์ได้โบนัส!
+            viewerMult: 1.55,
+            budgetBonus: 300,
+            donateChanceBonus: 0.18,
+            bonusSummary: "ทุกคอนเทนต์คนดูพุ่ง +55% + โอกาสโดเนทสูงขึ้น + โบนัสงบสตรีม +300฿"
+        },
+        {
+            id: "cal_mega_drama",
+            icon: "🔥",
+            shortName: "ดราม่าแห่งเดือน",
+            name: "🔥 มหกรรมดราม่าแห่งเดือน",
+            desc: "ดราม่าใหญ่สะเทือนวงการ แชทเดือดเกรียนบุกหนัก! ต้องจ้างมอดมาช่วยคุมแชทถึงจะได้โบนัสเต็มๆ",
+            reqType: "mod",
+            reqBaseLevel: 1,
+            reqLabel: (lv) => `จ้างมอดดูแลแชท Lv.${lv}+`,
+            boostActivity: "talk",
+            viewerMult: 2.3,
+            budgetBonus: 300,
+            donateChanceBonus: 0.08,
+            modBonusMult: 2,
+            bonusSummary: "💬 นั่งคุยคนดูพุ่ง x2.3 + มอดเก็บเกรียนได้คะแนน x2 + โบนัสงบสตรีม +300฿"
+        },
+        {
+            id: "cal_rider_anniv",
+            icon: "🦗",
+            shortName: "ครบรอบไรเดอร์",
+            name: "🦗 มหกรรมมาสค์ไรเดอร์ครบรอบพิเศษ",
+            desc: "ฉายตอนพิเศษครบรอบ! แฟนไรเดอร์รอฟังพี่ปุ๋ยรีแอคเพียบ ต้องอัปคอม/ไมค์ให้พร้อมรับแขก",
+            reqType: "pc",
+            reqBaseLevel: 1,
+            reqLabel: (lv) => `คอม & อุปกรณ์ Lv.${lv}+`,
+            boostActivity: "rider",
+            viewerMult: 2.4,
+            budgetBonus: 280,
+            donateChanceBonus: 0.22,
+            bonusSummary: "🦗 คุยมาสค์ไรเดอร์ คนดูพุ่ง x2.4 + โดเนทเข้าถี่ขึ้น + โบนัสงบสตรีม +280฿"
+        },
+        {
+            id: "cal_kr_raid",
+            icon: "🇰🇷",
+            shortName: "คนดูเกาหลีบุก",
+            name: "🇰🇷 คืนบุกของคนดูเกาหลี (KR Raid)",
+            desc: "คลิปพี่ปุ๋ยไวรัลในเกาหลี! คนดูเกาหลีแห่เข้าแชทเพียบ ต้องปลดล็อกตัวแปลแชท (หลัง Day 2) เพื่อรับโบนัส",
+            reqType: "translator",
+            reqBaseLevel: 1,
+            reqLabel: () => "ปลดล็อก 🌐 แปลแชท (หลัง Day 2)",
+            boostActivity: null,
+            viewerMult: 1.45,
+            budgetBonus: 320,
+            donateChanceBonus: 0.1,
+            krRateOverride: 0.45,
+            bonusSummary: "แชทเกาหลีบุก ~45% • ทุกคอนเทนต์ +45% + โบนัสงบสตรีม +320฿"
+        },
+        {
+            id: "cal_indie_fest",
+            icon: "🕹️",
+            shortName: "เทศกาลอินดี้",
+            name: "🕹️ เทศกาลเกมอินดี้นอกกระแส",
+            desc: "สัปดาห์รวมเกมอินดี้สายลึกของโปรดพี่ปุ๋ย! ต้องมีคลังเกมใหม่ให้พร้อมหยิบมาโชว์",
+            reqType: "games",
+            reqBaseLevel: 1,
+            reqLabel: (lv) => `คลังเกมใหม่ Lv.${lv}+`,
+            boostActivity: "indie",
+            viewerMult: 2.3,
+            budgetBonus: 280,
+            donateChanceBonus: 0.1,
+            bonusSummary: "🕹️ เกมตามใจฉัน คนดูพุ่ง x2.3 + ไม่เบื่อทั้งวัน + โบนัสงบสตรีม +280฿"
+        }
+    ];
+
+    // =========================================
     // 4. GAME STATE & DOM ELEMENTS
     // =========================================
     const MAX_ROUNDS = 7;
@@ -902,9 +1056,16 @@
         round: 1,
         viewers: 100,
         peakViewers: 100,
-        // งบสตรีม & อัปเกรด (สะสมข้ามวัน!)
+        // งบสตรีม & อัปเกรด & ทักษะสตรีมเมอร์ (สะสมข้ามวัน!)
         budget: 0,
         upgrades: { pc: 0, games: 0, mod: 0 },
+        skills: { comedy: 0, veteran: 0, entertainer: 0 },
+        shopSubTab: "gear", // "gear" | "skills"
+        allTimePeakViewers: 100,
+        completedDaysViewers: [], // เก็บยอดคนดูจบวันแต่ละวันเพื่อหาค่าเฉลี่ย!
+        // ตัวแปลแชทภาษาเกาหลี (ปลดล็อกหลังจบ Day 2 -> ใช้ได้ตั้งแต่ Day 3+)
+        translatorUnlocked: false,
+        translatorEnabled: false,
         newsReadToday: false,
         dayDonateEarned: 0,
         dayDonateCount: 0,
@@ -934,6 +1095,10 @@
         roundMisses: 0,
         roundTrollsSpawned: 0,
         activityStats: {},
+        // ปฏิทินอีเวนต์ประจำเดือน (28 วัน / 4 สัปดาห์, สัปดาห์ละ 1 อีเวนต์พิเศษ)
+        calendarMonth: 0,
+        calendarEvents: {}, // { absoluteDay: { template, reqLevel } }
+        selectedCalendarDay: null,
         // Tutorial mode (2 rounds before real game)
         inTutorial: false,
         tutorialRound: 0,
@@ -1000,12 +1165,19 @@
         menuNameplateDay: document.getElementById("menu-nameplate-day"),
         tabPlay: document.getElementById("tab-play"),
         tabNews: document.getElementById("tab-news"),
+        tabCalendar: document.getElementById("tab-calendar"),
         tabShop: document.getElementById("tab-shop"),
         tabTutorial: document.getElementById("tab-tutorial"),
         btnMenuSound: document.getElementById("btn-menu-sound"),
         menuViewPlay: document.getElementById("menu-view-play"),
         menuViewNews: document.getElementById("menu-view-news"),
         menuViewShop: document.getElementById("menu-view-shop"),
+        menuViewCalendar: document.getElementById("menu-view-calendar"),
+        calendarMonthTag: document.getElementById("calendar-month-tag"),
+        calendarGrid: document.getElementById("calendar-grid"),
+        calendarDetailBox: document.getElementById("calendar-detail-box"),
+        btnCalShop: document.getElementById("btn-cal-shop"),
+        btnCalBack: document.getElementById("btn-cal-back"),
 
         homeBudgetVal: document.getElementById("home-budget-val"),
         chipPc: document.getElementById("chip-pc"),
@@ -1024,6 +1196,12 @@
         btnNewsStart: document.getElementById("btn-news-start"),
 
         shopBudgetVal: document.getElementById("shop-budget-val"),
+        shopTabGear: document.getElementById("shop-tab-gear"),
+        shopTabSkills: document.getElementById("shop-tab-skills"),
+        shopCareerBar: document.getElementById("shop-career-bar"),
+        careerAvgViewers: document.getElementById("career-avg-viewers"),
+        careerPeakViewers: document.getElementById("career-peak-viewers"),
+        careerStartViewers: document.getElementById("career-start-viewers"),
         shopItemsList: document.getElementById("shop-items-list"),
         btnShopBack: document.getElementById("btn-shop-back"),
 
@@ -1061,6 +1239,7 @@
         // Chat
         chatFeed: document.getElementById("chat-feed"),
         btnScrollBottom: document.getElementById("btn-scroll-bottom"),
+        btnTranslate: document.getElementById("btn-translate"),
         chatModeHint: document.getElementById("chat-mode-hint"),
         comboBadge: document.getElementById("combo-badge"),
         btnSound: document.getElementById("btn-sound")
@@ -1084,10 +1263,12 @@
     function setActiveMenuTab(tabName) {
         dom.tabPlay.classList.toggle("active", tabName === "play");
         dom.tabNews.classList.toggle("active", tabName === "news");
+        dom.tabCalendar.classList.toggle("active", tabName === "calendar");
         dom.tabShop.classList.toggle("active", tabName === "shop");
 
         dom.menuViewPlay.classList.toggle("hidden", tabName !== "play");
         dom.menuViewNews.classList.toggle("hidden", tabName !== "news");
+        dom.menuViewCalendar.classList.toggle("hidden", tabName !== "calendar");
         dom.menuViewShop.classList.toggle("hidden", tabName !== "shop");
     }
 
@@ -1148,31 +1329,34 @@
         dom.streamArea.classList.add(effectClass);
     }
 
-    function spawnFloatingDelta(delta) {
-        if (delta === 0) return;
+    function spawnFloatingDelta(delta, customLabel = "", extraClass = "") {
+        if (delta === 0 && !customLabel) return;
         const el = document.createElement("div");
-        el.className = `float-delta ${delta > 0 ? "plus" : "minus"}`;
-        el.textContent = delta > 0 ? `+${delta}` : `${delta}`;
+        el.className = `float-delta ${delta > 0 ? "plus" : "minus"} ${extraClass}`.trim();
+        el.textContent = customLabel || (delta > 0 ? `+${delta}` : `${delta}`);
         el.style.right = `${26 + Math.random() * 48}px`;
         el.style.top = `${56 + Math.random() * 24}px`;
         dom.floatingPopups.appendChild(el);
-        setTimeout(() => el.remove(), 1000);
+        setTimeout(() => el.remove(), 1100);
     }
 
-    function updateViewers(delta, showPopup = true) {
+    function updateViewers(delta, showPopup = true, customLabel = "", extraClass = "") {
         const prev = state.viewers;
         state.viewers = Math.max(0, Math.round(state.viewers + delta));
         if (state.viewers > state.peakViewers) {
             state.peakViewers = state.viewers;
         }
+        if (!state.inTutorial && state.viewers > state.allTimePeakViewers) {
+            state.allTimePeakViewers = state.viewers;
+        }
         dom.viewerCount.textContent = state.viewers.toLocaleString("en-US");
 
         const actualDelta = state.viewers - prev;
-        if (showPopup && actualDelta !== 0) {
-            spawnFloatingDelta(actualDelta);
+        if (showPopup && (actualDelta !== 0 || customLabel)) {
+            spawnFloatingDelta(actualDelta, customLabel, extraClass);
             dom.viewerCounterWrap.classList.remove("bump-up", "bump-down");
             void dom.viewerCounterWrap.offsetWidth;
-            dom.viewerCounterWrap.classList.add(actualDelta > 0 ? "bump-up" : "bump-down");
+            dom.viewerCounterWrap.classList.add(actualDelta >= 0 ? "bump-up" : "bump-down");
             setTimeout(() => dom.viewerCounterWrap.classList.remove("bump-up", "bump-down"), 180);
         }
     }
@@ -1281,7 +1465,7 @@
         return true;
     }
 
-    function appendChatElement(viewer, text, { clickable = false, isToxic = false, replyType = "", extraClass = "" } = {}) {
+    function appendChatElement(viewer, text, { clickable = false, isToxic = false, replyType = "", translation = "", extraClass = "" } = {}) {
         const autoScroll = shouldAutoScrollChat();
 
         const msgEl = document.createElement("div");
@@ -1307,6 +1491,13 @@
 
         msgEl.appendChild(userSpan);
         msgEl.appendChild(textSpan);
+
+        if (translation) {
+            const trSpan = document.createElement("span");
+            trSpan.className = `chat-translation${state.translatorEnabled ? "" : " hidden"}`;
+            trSpan.textContent = `🌐 แปล: ${translation}`;
+            msgEl.appendChild(trSpan);
+        }
 
         if (clickable) {
             // ใช้ pointerdown แทน click เพื่อตอบสนองทันทีที่กด ไม่พลาดแม้แชทกำลังขยับ
@@ -1369,8 +1560,133 @@
     }
 
     // =========================================
-    // 6. STEP 1: HOME HUB, DAILY NEWS & SHOP
+    // 6. STEP 1: HOME HUB, DAILY NEWS, CALENDAR & SHOP
     // =========================================
+    function ensureMonthCalendar(day) {
+        const monthIndex = Math.floor((day - 1) / 28) + 1;
+        if (state.calendarMonth === monthIndex && Object.keys(state.calendarEvents).length > 0) {
+            return;
+        }
+        state.calendarMonth = monthIndex;
+        state.calendarEvents = {};
+        const monthStartDay = (monthIndex - 1) * 28 + 1;
+
+        // สัปดาห์ละ 1 อีเวนต์พิเศษ (4 สัปดาห์: วันที่ 4-6, 11-13, 18-20, 25-27 ของเดือน)
+        const shuffled = [...CALENDAR_EVENT_TEMPLATES].sort(() => Math.random() - 0.5);
+        const weekOffsets = [
+            3 + Math.floor(Math.random() * 3),  // สัปดาห์ 1 (วันที่ 4-6)
+            10 + Math.floor(Math.random() * 3), // สัปดาห์ 2 (วันที่ 11-13)
+            17 + Math.floor(Math.random() * 3), // สัปดาห์ 3 (วันที่ 18-20)
+            24 + Math.floor(Math.random() * 3)  // สัปดาห์ 4 (วันที่ 25-27)
+        ];
+
+        weekOffsets.forEach((offset, weekIdx) => {
+            const tpl = shuffled[weekIdx % shuffled.length];
+            const absDay = monthStartDay + offset;
+            // สัปดาห์หลังๆ (สัปดาห์ 3-4 หรือเดือนถัดไป) อาจต้องการอัปเกรดสูงขึ้นเป็น Lv.2
+            let reqLevel = tpl.reqBaseLevel;
+            if (tpl.reqType !== "translator" && (weekIdx >= 2 || monthIndex > 1)) {
+                reqLevel = Math.min(2, UPGRADE_TIERS[tpl.reqType].length);
+            }
+            state.calendarEvents[absDay] = { template: tpl, reqLevel };
+        });
+    }
+
+    function getScheduledEventForDay(day) {
+        ensureMonthCalendar(day);
+        return state.calendarEvents[day] || null;
+    }
+
+    function isScheduledEventReady(calEntry) {
+        if (!calEntry) return false;
+        const { template, reqLevel } = calEntry;
+        if (template.reqType === "translator") {
+            return state.translatorUnlocked;
+        }
+        return (state.upgrades[template.reqType] || 0) >= reqLevel;
+    }
+
+    function getNextScheduledEventInfo() {
+        ensureMonthCalendar(state.day);
+        const upcomingDays = Object.keys(state.calendarEvents)
+            .map(Number)
+            .filter((d) => d >= state.day)
+            .sort((a, b) => a - b);
+        if (upcomingDays.length === 0) return null;
+        const d = upcomingDays[0];
+        return { day: d, entry: state.calendarEvents[d] };
+    }
+
+    function renderCalendarDetail(day) {
+        const entry = state.calendarEvents[day];
+        if (!entry) {
+            dom.calendarDetailBox.innerHTML = `<strong>วันที่ ${day}</strong> — วันสตรีมปกติ (สุ่ม Daily Event รายวัน) • เตรียมเก็บงบสตรีมไว้อัปเกรดสำหรับวันอีเวนต์ใหญ่!`;
+            return;
+        }
+        const { template, reqLevel } = entry;
+        const ready = isScheduledEventReady(entry);
+        const reqText = template.reqLabel(reqLevel);
+        const statusHtml = ready
+            ? `<span class="cal-req-ok">✅ พร้อมแล้ว! (${reqText})</span>`
+            : `<span class="cal-req-miss">⚠️ ยังไม่พร้อม — ต้องการ ${reqText} (ถ้าไม่ถึงเกณฑ์ยังสตรีมอย่างอื่นได้ แต่ไม่ได้โบนัสอีเวนต์)</span>`;
+
+        dom.calendarDetailBox.innerHTML = `
+            <div><strong>วันที่ ${day}: ${template.name}</strong></div>
+            <div>${template.desc}</div>
+            <div>🎁 <strong>โบนัสเมื่อพร้อม:</strong> ${template.bonusSummary}</div>
+            <div>📋 <strong>สถานะเตรียมตัว:</strong> ${statusHtml}</div>
+        `;
+    }
+
+    function openCalendarModal() {
+        state.phase = "calendar";
+        ensureMonthCalendar(state.day);
+        const monthStartDay = (state.calendarMonth - 1) * 28 + 1;
+        dom.calendarMonthTag.textContent = `📅 ปฏิทินอีเวนต์ เดือนที่ ${state.calendarMonth} (วันที่ ${monthStartDay} - ${monthStartDay + 27})`;
+
+        const nextInfo = getNextScheduledEventInfo();
+        if (!state.selectedCalendarDay || state.selectedCalendarDay < monthStartDay || state.selectedCalendarDay > monthStartDay + 27) {
+            state.selectedCalendarDay = nextInfo ? nextInfo.day : state.day;
+        }
+
+        dom.calendarGrid.innerHTML = "";
+        for (let i = 0; i < 28; i++) {
+            const absDay = monthStartDay + i;
+            const entry = state.calendarEvents[absDay];
+            const cell = document.createElement("button");
+            cell.type = "button";
+            cell.className = "cal-cell";
+
+            if (absDay < state.day) cell.classList.add("past");
+            if (absDay === state.day) cell.classList.add("today");
+            if (absDay === state.selectedCalendarDay) cell.classList.add("selected");
+
+            let eventHtml = "";
+            if (entry) {
+                const ready = isScheduledEventReady(entry);
+                cell.classList.add("has-event");
+                if (ready) cell.classList.add("ready");
+                eventHtml = `<div class="cal-event-mini">${entry.template.icon} ${entry.template.shortName}</div>`;
+            }
+
+            const dayBadge = absDay === state.day ? "วันนี้" : (entry ? "⭐" : "");
+            cell.innerHTML = `
+                <div class="cal-day-num"><span>D${absDay}</span><span>${dayBadge}</span></div>
+                ${eventHtml}
+            `;
+
+            cell.addEventListener("click", () => {
+                state.selectedCalendarDay = absDay;
+                openCalendarModal();
+            });
+            dom.calendarGrid.appendChild(cell);
+        }
+
+        renderCalendarDetail(state.selectedCalendarDay);
+        dom.mainMenuScreen.classList.remove("hidden");
+        setActiveMenuTab("calendar");
+    }
+
     function getPcViewerMult() {
         if (state.upgrades.pc <= 0) return 1.0;
         return 1.0 + UPGRADE_TIERS.pc[state.upgrades.pc - 1].bonusMult;
@@ -1417,9 +1733,20 @@
             : "ยังไม่จ้าง";
         dom.chipMod.classList.toggle("active", modLv > 0);
 
-        dom.newsStatusTag.textContent = state.newsReadToday
-            ? state.currentEvent.name
-            : "กดเพื่อเช็กกระแสก่อนเริ่มสตรีม";
+        const todayCal = getScheduledEventForDay(state.day);
+        const nextCal = getNextScheduledEventInfo();
+        if (todayCal) {
+            const ready = isScheduledEventReady(todayCal);
+            dom.newsStatusTag.textContent = ready
+                ? `⭐ วันนี้: ${todayCal.template.shortName} (พร้อม!)`
+                : `⭐ วันนี้: ${todayCal.template.shortName} (ยังไม่ถึงเกณฑ์)`;
+        } else if (state.newsReadToday) {
+            dom.newsStatusTag.textContent = state.currentEvent.name;
+        } else if (nextCal) {
+            dom.newsStatusTag.textContent = `อีก ${nextCal.day - state.day} วัน: ${nextCal.entry.template.icon} ${nextCal.entry.template.shortName}`;
+        } else {
+            dom.newsStatusTag.textContent = "กดเพื่อเช็กกระแสก่อนเริ่มสตรีม";
+        }
     }
 
     function openHomeHub() {
@@ -1446,85 +1773,213 @@
             ? ACTIVITIES.find((a) => a.id === ev.boostActivity)
             : null;
 
+        const todayCal = getScheduledEventForDay(state.day);
+        const calBannerHtml = todayCal
+            ? `<div>⭐ <strong>อีเวนต์พิเศษวันนี้ (${todayCal.template.name}):</strong> ${
+                isScheduledEventReady(todayCal)
+                    ? `<span class="cal-req-ok">พร้อมรับโบนัสแล้ว! (${todayCal.template.bonusSummary})</span>`
+                    : `<span class="cal-req-miss">ต้องการ ${todayCal.template.reqLabel(todayCal.reqLevel)} — ไปอัปเกรดที่ร้านค้าก่อน หรือสตรีมปกติแบบไม่รับโบนัสอีเวนต์ได้</span>`
+            }</div>`
+            : "";
+
         dom.newsExtraBullets.innerHTML = `
+            ${calBannerHtml}
             <div>🔥 <strong>คอนเทนต์มาแรงวันนี้:</strong> ${hintActivity ? `${hintActivity.emoji} ${hintActivity.name}` : "ทุกคอนเทนต์ขึ้นดีหมด (เน้นคอมโบด่าเกรียน!)"}</div>
             <div>💬 <strong>สไตล์พี่ปุ๋ย:</strong> นั่งคุย/มาสค์ไรเดอร์ และเกมตามใจฉันยังมีฐานคนดูประจำเหนียวแน่น แต่อย่าเล่นเกมเดิมติดกันนานเกินไป</div>
-            <div>💸 <strong>ทิปหาเงินงบสตรีม:</strong> นานๆ ทีจะมีโดเนทเด้งเข้ามากลางไลฟ์ — รีบกด <strong>ขอบคุณโดเนท</strong> ให้ทันเพื่อรับโบนัส +20% และคนดูเพิ่ม!</div>
+            <div>📅 <strong>วางแผนล่วงหน้า:</strong> กดแท็บ <strong>ปฏิทิน</strong> เพื่อดูวันอีเวนต์พิเศษประจำสัปดาห์และเตรียมอัปเกรดอุปกรณ์ให้ทัน!</div>
         `;
 
         dom.mainMenuScreen.classList.remove("hidden");
         setActiveMenuTab("news");
     }
 
-    function openShopModal() {
+    function getAverageViewers() {
+        if (state.completedDaysViewers.length === 0) return 0;
+        const sum = state.completedDaysViewers.reduce((acc, v) => acc + v, 0);
+        return Math.round(sum / state.completedDaysViewers.length);
+    }
+
+    // คนดูเริ่มต้นวัน = อย่างน้อย 100 หรือ 20% ของยอดสูงสุดที่เคยทำได้!
+    function getStartingViewers() {
+        return Math.max(100, Math.round(state.allTimePeakViewers * 0.2));
+    }
+
+    function getSkillConfig(skillKey) {
+        const lv = state.skills[skillKey] || 0;
+        if (lv <= 0) return null;
+        return SKILL_TIERS[skillKey][lv - 1];
+    }
+
+    function openShopModal(subTab = null) {
+        if (subTab) state.shopSubTab = subTab;
         state.phase = "shop";
         dom.shopBudgetVal.textContent = state.budget.toLocaleString("en-US");
+        dom.shopTabGear.classList.toggle("active", state.shopSubTab === "gear");
+        dom.shopTabSkills.classList.toggle("active", state.shopSubTab === "skills");
+
+        const avgV = getAverageViewers();
+        dom.careerAvgViewers.textContent = avgV.toLocaleString("en-US");
+        dom.careerPeakViewers.textContent = state.allTimePeakViewers.toLocaleString("en-US");
+        dom.careerStartViewers.textContent = getStartingViewers().toLocaleString("en-US");
+        dom.shopCareerBar.classList.toggle("hidden", state.shopSubTab !== "skills");
+
         dom.shopItemsList.innerHTML = "";
 
-        const categories = [
-            { key: "pc", icon: "🖥️", label: "อัปเกรดคอม & อุปกรณ์สตรีม" },
-            { key: "games", icon: "🎮", label: "ซื้อเกมใหม่เข้าคลัง" },
-            { key: "mod", icon: "🛡️", label: "จ้างมอดดูแลแชท (แบนออโต้)" }
-        ];
+        if (state.shopSubTab === "gear") {
+            const categories = [
+                { key: "pc", icon: "🖥️", label: "อัปเกรดคอม & อุปกรณ์สตรีม" },
+                { key: "games", icon: "🎮", label: "ซื้อเกมใหม่เข้าคลัง" },
+                { key: "mod", icon: "🛡️", label: "จ้างมอดดูแลแชท (แบนออโต้)" }
+            ];
 
-        categories.forEach((cat) => {
-            const tiers = UPGRADE_TIERS[cat.key];
-            const currentLv = state.upgrades[cat.key];
-            const isMax = currentLv >= tiers.length;
-            const nextTier = isMax ? null : tiers[currentLv];
+            categories.forEach((cat) => {
+                const tiers = UPGRADE_TIERS[cat.key];
+                const currentLv = state.upgrades[cat.key];
+                const isMax = currentLv >= tiers.length;
+                const nextTier = isMax ? null : tiers[currentLv];
 
-            const row = document.createElement("div");
-            row.className = "shop-item";
+                const row = document.createElement("div");
+                row.className = "shop-item";
 
-            const titleText = isMax
-                ? `${cat.icon} ${cat.label} <span class="shop-item-lv">MAX (Lv.${currentLv})</span>`
-                : `${cat.icon} ${nextTier.name} <span class="shop-item-lv">Lv.${currentLv} → Lv.${currentLv + 1}</span>`;
+                const titleText = isMax
+                    ? `${cat.icon} ${cat.label} <span class="shop-item-lv">MAX (Lv.${currentLv})</span>`
+                    : `${cat.icon} ${nextTier.name} <span class="shop-item-lv">Lv.${currentLv} → Lv.${currentLv + 1}</span>`;
 
-            const descText = isMax
-                ? `อัปเกรดเต็มขั้นแล้ว! (${tiers[tiers.length - 1].desc})`
-                : nextTier.desc;
+                const descText = isMax
+                    ? `อัปเกรดเต็มขั้นแล้ว! (${tiers[tiers.length - 1].desc})`
+                    : nextTier.desc;
 
-            row.innerHTML = `
-                <div class="shop-item-info">
-                    <div class="shop-item-title">${titleText}</div>
-                    <div class="shop-item-desc">${descText}</div>
-                </div>
-            `;
+                row.innerHTML = `
+                    <div class="shop-item-info">
+                        <div class="shop-item-title">${titleText}</div>
+                        <div class="shop-item-desc">${descText}</div>
+                    </div>
+                `;
 
-            const btn = document.createElement("button");
-            btn.className = "btn-buy";
-            btn.type = "button";
-            if (isMax) {
-                btn.textContent = "เต็มขั้นแล้ว ✓";
-                btn.disabled = true;
-            } else {
-                btn.textContent = `ซื้อ ${nextTier.cost.toLocaleString()}฿`;
-                btn.disabled = state.budget < nextTier.cost;
-                btn.addEventListener("click", () => {
-                    if (state.budget < nextTier.cost) return;
-                    addBudget(-nextTier.cost);
-                    state.upgrades[cat.key]++;
-                    sfx.playCash();
-                    openShopModal();
-                    refreshHomeHubUI();
-                });
-            }
+                const btn = document.createElement("button");
+                btn.className = "btn-buy";
+                btn.type = "button";
+                if (isMax) {
+                    btn.textContent = "เต็มขั้นแล้ว ✓";
+                    btn.disabled = true;
+                } else {
+                    btn.textContent = `ซื้อ ${nextTier.cost.toLocaleString()}฿`;
+                    btn.disabled = state.budget < nextTier.cost;
+                    btn.addEventListener("click", () => {
+                        if (state.budget < nextTier.cost) return;
+                        addBudget(-nextTier.cost);
+                        state.upgrades[cat.key]++;
+                        sfx.playCash();
+                        openShopModal("gear");
+                        refreshHomeHubUI();
+                    });
+                }
 
-            row.appendChild(btn);
-            dom.shopItemsList.appendChild(row);
-        });
+                row.appendChild(btn);
+                dom.shopItemsList.appendChild(row);
+            });
+        } else {
+            // ทักษะสตรีมเมอร์ (ปลดล็อกตามค่าคนดูเฉลี่ย!)
+            const skillCats = [
+                { key: "comedy", icon: "😂", label: "ตลกธรรมชาติ" },
+                { key: "veteran", icon: "😎", label: "รุ่นใหญ่" },
+                { key: "entertainer", icon: "🎭", label: "เอนเตอร์เทรนเนอร์" }
+            ];
+
+            skillCats.forEach((cat) => {
+                const tiers = SKILL_TIERS[cat.key];
+                const currentLv = state.skills[cat.key];
+                const isMax = currentLv >= tiers.length;
+                const nextTier = isMax ? null : tiers[currentLv];
+
+                const row = document.createElement("div");
+                row.className = "shop-item";
+
+                const titleText = isMax
+                    ? `${cat.icon} ${cat.label} <span class="shop-item-lv">MAX (Lv.${currentLv})</span>`
+                    : `${cat.icon} ${nextTier.name} <span class="shop-item-lv">Lv.${currentLv} → Lv.${currentLv + 1}</span>`;
+
+                const descText = isMax
+                    ? `อัปเกรดเต็มขั้นแล้ว! (${tiers[tiers.length - 1].desc})`
+                    : nextTier.desc;
+
+                const avgMet = !isMax && avgV >= nextTier.reqAvg;
+                const reqHtml = isMax
+                    ? ""
+                    : `<div class="skill-req-tag ${avgMet ? "ok" : "locked"}">${
+                        avgMet
+                            ? `🔓 ปลดล็อกแล้ว! (คนดูเฉลี่ย ${avgV} / ${nextTier.reqAvg})`
+                            : `🔒 ต้องทำคนดูเฉลี่ย ${nextTier.reqAvg}+ (ตอนนี้ ${avgV})`
+                    }</div>`;
+
+                row.innerHTML = `
+                    <div class="shop-item-info">
+                        <div class="shop-item-title">${titleText}</div>
+                        <div class="shop-item-desc">${descText}</div>
+                        ${reqHtml}
+                    </div>
+                `;
+
+                const btn = document.createElement("button");
+                btn.className = "btn-buy";
+                btn.type = "button";
+                if (isMax) {
+                    btn.textContent = "เต็มขั้นแล้ว ✓";
+                    btn.disabled = true;
+                } else if (!avgMet) {
+                    btn.textContent = `🔒 เฉลี่ย ${nextTier.reqAvg}+`;
+                    btn.disabled = true;
+                } else {
+                    btn.textContent = `อัป ${nextTier.cost.toLocaleString()}฿`;
+                    btn.disabled = state.budget < nextTier.cost;
+                    btn.addEventListener("click", () => {
+                        if (state.budget < nextTier.cost || getAverageViewers() < nextTier.reqAvg) return;
+                        addBudget(-nextTier.cost);
+                        state.skills[cat.key]++;
+                        sfx.playCash();
+                        openShopModal("skills");
+                        refreshHomeHubUI();
+                    });
+                }
+
+                row.appendChild(btn);
+                dom.shopItemsList.appendChild(row);
+            });
+        }
 
         dom.mainMenuScreen.classList.remove("hidden");
         setActiveMenuTab("shop");
+    }
+
+    function syncTranslatorUI() {
+        if (!state.translatorUnlocked) {
+            dom.btnTranslate.className = "btn-translate locked";
+            dom.btnTranslate.textContent = "🔒 แปลแชท (Day 3+)";
+            dom.btnTranslate.title = "ปลดล็อกหลังจบ Day 2";
+        } else {
+            dom.btnTranslate.className = `btn-translate${state.translatorEnabled ? " active" : ""}`;
+            dom.btnTranslate.textContent = state.translatorEnabled ? "🌐 แปลแชท: เปิด" : "🌐 แปลแชท: ปิด";
+            dom.btnTranslate.title = "เปิด/ปิดการแปลแชทภาษาเกาหลีเป็นภาษาไทย";
+        }
+        dom.chatFeed.querySelectorAll(".chat-translation").forEach((el) => {
+            el.classList.toggle("hidden", !state.translatorEnabled);
+        });
     }
 
     function startDay(sameEvent = false) {
         clearLiveTimers();
         hideSpeech();
 
+        if (state.day >= 3) {
+            state.translatorUnlocked = true;
+        }
+        ensureMonthCalendar(state.day);
+        syncTranslatorUI();
+
         state.round = 1;
-        state.viewers = 100;
-        state.peakViewers = 100;
+        const startV = getStartingViewers();
+        state.viewers = startV;
+        state.peakViewers = startV;
         state.combo = 0;
         state.maxCombo = 0;
         state.totalHits = 0;
@@ -1565,6 +2020,10 @@
     // 7. STEP 2: ACTION SELECTION
     // =========================================
     function isGameImmuneToBoredom(actId) {
+        const todayCal = !state.inTutorial ? getScheduledEventForDay(state.day) : null;
+        if (todayCal && isScheduledEventReady(todayCal) && (todayCal.template.boostActivity === actId || todayCal.template.boostActivity === null)) {
+            return true;
+        }
         if (state.currentEvent && state.currentEvent.boostActivity === actId) return true;
         if (state.fanFavoriteGameId === actId) return true;
         return false;
@@ -1580,10 +2039,20 @@
         hideStreamBackground();
         updateHud();
 
+        const todayCal = !state.inTutorial ? getScheduledEventForDay(state.day) : null;
+        const todayCalReady = todayCal && isScheduledEventReady(todayCal);
+        const calBoostAct = todayCalReady ? todayCal.template.boostActivity : null;
+
         dom.actionRoundTag.textContent = `ROUND ${state.round} / ${MAX_ROUNDS} — เลือกคอนเทนต์`;
-        dom.actionEventReminder.textContent = state.newsReadToday
-            ? state.currentEvent.name
-            : "ไม่ได้ดูข่าววันนี้ (เดาเทรนด์เอาเอง!)";
+        if (todayCal) {
+            dom.actionEventReminder.textContent = todayCalReady
+                ? `⭐ ${todayCal.template.name} (พร้อมรับโบนัส!)`
+                : `⭐ ${todayCal.template.name} (อุปกรณ์ไม่ถึงเกณฑ์ — สตรีมปกติได้แต่ไม่ได้โบนัสอีเวนต์)`;
+        } else {
+            dom.actionEventReminder.textContent = state.newsReadToday
+                ? state.currentEvent.name
+                : "ไม่ได้ดูข่าววันนี้ (เดาเทรนด์เอาเอง!)";
+        }
         dom.chatModeHint.textContent = "เลือกกิจกรรมเพื่อเริ่มสตรีมรอบนี้";
 
         const gameBonusInfo = getGamesBonus();
@@ -1594,18 +2063,21 @@
             const btn = document.createElement("button");
             btn.className = "action-btn";
 
-            const isBoosted = state.newsReadToday && state.currentEvent.boostActivity === act.id;
+            const isCalBoosted = todayCalReady && (calBoostAct === null || calBoostAct === act.id);
+            const isBoosted = isCalBoosted || (state.newsReadToday && state.currentEvent.boostActivity === act.id);
             const isWeekend = state.newsReadToday && state.currentEvent.boostActivity === null;
             const isFanFavKnown = state.fanFavoriteDiscovered && state.fanFavoriteGameId === act.id;
             const immuneToBoredom = act.type === "game" && (
-                (state.currentEvent.boostActivity === act.id) || isFanFavKnown
+                isCalBoosted || (state.currentEvent.boostActivity === act.id) || isFanFavKnown
             );
             const nextStreak = (act.type === "game" && state.consecutiveGameId === act.id)
                 ? state.consecutiveGameCount + 1
                 : (act.type === "game" ? 1 : 0);
 
             let tagHtml = `<span class="act-tag">กระแสปกติ</span>`;
-            if (act.type === "game" && immuneToBoredom && nextStreak >= 2) {
+            if (isCalBoosted) {
+                tagHtml = `<span class="act-tag hot">⭐ โบนัสอีเวนต์พิเศษวันนี้!</span>`;
+            } else if (act.type === "game" && immuneToBoredom && nextStreak >= 2) {
                 tagHtml = `<span class="act-tag hot">💖 เกมนี้คนดูชอบมาก! เล่นต่อได้ไม่เบื่อ</span>`;
             } else if (act.type === "game" && !immuneToBoredom && nextStreak >= boredThreshold) {
                 tagHtml = `<span class="act-tag bored">😴 เล่นเกมเดิมติดกัน ${nextStreak} รอบ — คนดูเบื่อ! ยอดจะลด</span>`;
@@ -1733,8 +2205,9 @@
         if (state.savedEventBeforeTutorial) {
             state.currentEvent = state.savedEventBeforeTutorial;
         }
-        state.viewers = 100;
-        state.peakViewers = 100;
+        const startV = getStartingViewers();
+        state.viewers = startV;
+        state.peakViewers = startV;
         state.combo = 0;
         state.maxCombo = 0;
         state.totalHits = 0;
@@ -2026,13 +2499,19 @@
 
         setExpression("normal");
 
-        // คำนวณตัวคูณยอดคนดู (รวมผลอัปเกรดคอม + คลังเกมใหม่!)
+        // คำนวณตัวคูณยอดคนดู (รวมผลอีเวนต์ปฏิทิน + อัปเกรดคอม + คลังเกมใหม่!)
+        const todayCal = !state.inTutorial ? getScheduledEventForDay(state.day) : null;
+        const todayCalReady = Boolean(todayCal && isScheduledEventReady(todayCal));
+        const isCalBoosted = todayCalReady && (todayCal.template.boostActivity === null || todayCal.template.boostActivity === activity.id);
+
         const ev = state.currentEvent;
-        const isBoosted = ev.boostActivity === activity.id;
+        const isBoosted = isCalBoosted || (ev.boostActivity === activity.id);
         let mult;
-        if (ev.boostActivity === null) {
+        if (isCalBoosted) {
+            mult = todayCal.template.viewerMult;
+        } else if (ev.boostActivity === null) {
             mult = ev.boostMult;
-        } else if (isBoosted) {
+        } else if (ev.boostActivity === activity.id) {
             mult = ev.boostMult;
         } else if (activity.ignoreTrendPenalty) {
             mult = 1.22;
@@ -2052,17 +2531,26 @@
         let matchClass = "normal";
         let matchText = "📈 กระแสดี";
 
+        const entertainerCfg = getSkillConfig("entertainer");
+        const boredomDamp = entertainerCfg ? entertainerCfg.boredomDamp : 0;
+
         if (state.isBoredRound) {
-            totalPassiveForRound = -(32 + (state.consecutiveGameCount - boredThreshold) * 14);
+            const rawDrop = -(32 + (state.consecutiveGameCount - boredThreshold) * 14);
+            totalPassiveForRound = Math.round(rawDrop * (1 - boredomDamp));
             matchClass = "bored";
-            matchText = "😴 คนดูเบื่อเกมเดิม! ยอดคนดูลดลง";
+            matchText = boredomDamp > 0
+                ? "🎭 เอนเตอร์เทรนช่วยพยุง! คนดูเบื่อลดลงน้อยลง"
+                : "😴 คนดูเบื่อเกมเดิม! ยอดคนดูลดลง";
         } else if (activity.type === "game" && gameImmune && state.consecutiveGameCount >= 2) {
             matchClass = "hot";
             matchText = "💖 เกมนี้คนดูติดใจ! เล่นยาวได้ไม่เบื่อ";
         } else if (activity.type === "game" && !gameImmune && state.consecutiveGameCount === boredThreshold - 1) {
-            totalPassiveForRound = totalPassiveForRound * 0.55;
+            const staleMult = 0.55 + 0.45 * boredomDamp;
+            totalPassiveForRound = totalPassiveForRound * staleMult;
             matchClass = "cold";
-            matchText = "⚠️ เล่นเกมเดิมติดกัน คนดูเริ่มนิ่ง";
+            matchText = boredomDamp > 0
+                ? "🎭 เอนเตอร์เทรนช่วยไว้! คนดูยังเพลินอยู่"
+                : "⚠️ เล่นเกมเดิมติดกัน คนดูเริ่มนิ่ง";
         } else if (mult >= 1.5) {
             matchClass = "hot";
             matchText = "🔥 ตรงกระแสสุดๆ!";
@@ -2098,6 +2586,7 @@
 
         const passivePerSecond = totalPassiveForRound / roundDuration;
         let passiveAccumulator = 0;
+        let comedyTickCounter = 0;
 
         const tickMs = 100;
         state.liveInterval = setInterval(() => {
@@ -2125,6 +2614,18 @@
                 updateViewers(whole, state.isBoredRound);
             }
 
+            // ทักษะ 1: ตลกธรรมชาติ — ทุก 3.5 วิ มีโอกาสติด CRIT ได้คะแนนพิเศษระหว่างไลฟ์!
+            comedyTickCounter += tickMs;
+            if (!state.inTutorial && comedyTickCounter >= 3500) {
+                comedyTickCounter = 0;
+                const comedyCfg = getSkillConfig("comedy");
+                if (comedyCfg && Math.random() < comedyCfg.critChance) {
+                    updateViewers(comedyCfg.critBonus, true, `✨ CRIT! +${comedyCfg.critBonus}`, "crit");
+                    sfx.playCash();
+                    triggerChatLaughBurst("roast");
+                }
+            }
+
             if (state.timeLeft <= 0) {
                 endLiveRound();
             }
@@ -2142,8 +2643,12 @@
     // 8.5 LIVE DONATION SYSTEM (นานๆ ทีจะเข้ามา!)
     // =========================================
     function scheduleDonationForRound() {
-        // โอกาส ~38% ต่อรอบที่จะมีโดเนทเด้งเข้ามา 1 ครั้ง
-        if (Math.random() > 0.38) return;
+        const todayCal = getScheduledEventForDay(state.day);
+        const extraChance = (todayCal && isScheduledEventReady(todayCal))
+            ? (todayCal.template.donateChanceBonus || 0)
+            : 0;
+        // โอกาส ~38% ต่อรอบ (+ โบนัสจากอีเวนต์พิเศษถ้าพร้อม)
+        if (Math.random() > 0.38 + extraChance) return;
         const delayMs = 3200 + Math.random() * 6800; // เด้งช่วงวินาทีที่ 3.2 - 10.0
         state.donateSpawnTimeout = setTimeout(() => {
             if (state.phase !== "live" || state.timeLeft < 2.2) return;
@@ -2268,6 +2773,34 @@
     }
 
     function spawnSingleChat(isToxic, diff) {
+        const todayCal = !state.inTutorial ? getScheduledEventForDay(state.day) : null;
+        const krRate = (todayCal && todayCal.template.krRateOverride) ? todayCal.template.krRateOverride : 0.16;
+        // ตั้งแต่ Day 2 เป็นต้นไป (หรือคืน Korean Raid) มีโอกาสเป็นแชทภาษาเกาหลี
+        if (!state.inTutorial && (state.day >= 2 || krRate > 0.2) && Math.random() < krRate) {
+            const isGame = state.currentActivity && state.currentActivity.type === "game";
+            const krSource = isToxic ? KOREAN_TOXIC_CHATS : KOREAN_SAFE_CHATS;
+            const filteredKr = krSource.filter((item) => {
+                if (item.gameOnly && !isGame) return false;
+                if (item.talkOnly && isGame) return false;
+                return true;
+            });
+            const chosenKr = pickNonRepeating(filteredKr.length ? filteredKr : krSource, recentChatTexts, 10);
+            const krViewer = {
+                name: pickRandom(KOREAN_USERNAMES),
+                color: pickRandom(NAME_COLORS),
+                badges: [],
+                isRegular: false
+            };
+            appendChatElement(krViewer, chosenKr.text, {
+                clickable: true,
+                isToxic,
+                replyType: isToxic ? (chosenKr.replyType || "kr_boring") : "",
+                translation: chosenKr.th
+            });
+            sfx.playChatPop();
+            return;
+        }
+
         const ctxPool = ACTIVITY_CHATS[state.currentActivity.id] || ACTIVITY_CHATS.talk;
         let text = "";
         let replyType = "";
@@ -2315,7 +2848,9 @@
             state.totalHits++;
 
             const comboBonus = Math.min(25, (state.combo - 1) * 5);
-            const gain = 26 + comboBonus + state.round * 2;
+            const veteranCfg = !state.inTutorial ? getSkillConfig("veteran") : null;
+            const veteranBonus = veteranCfg ? veteranCfg.roastBonus : 0;
+            const gain = 26 + comboBonus + state.round * 2 + veteranBonus;
             updateViewers(gain, true);
             updateComboUI();
 
@@ -2382,16 +2917,21 @@
         let modBannedCount = 0;
         let modBonusViewers = 0;
         const modCfg = getModConfig();
+        const todayCalEnd = !state.inTutorial ? getScheduledEventForDay(state.day) : null;
+        const modEventMult = (todayCalEnd && isScheduledEventReady(todayCalEnd) && todayCalEnd.template.modBonusMult)
+            ? todayCalEnd.template.modBonusMult
+            : 1;
         if (modCfg && unhandledTrolls.length > 0) {
             modBannedCount = Math.min(unhandledTrolls.length, modCfg.maxPerRound);
-            modBonusViewers = modBannedCount * modCfg.ptsPerTroll;
+            const ptsEach = modCfg.ptsPerTroll * modEventMult;
+            modBonusViewers = modBannedCount * ptsEach;
             for (let i = 0; i < modBannedCount; i++) {
                 const el = unhandledTrolls[i];
                 el.dataset.handled = "1";
                 el.classList.add("clicked-hit");
                 const tag = document.createElement("span");
                 tag.className = "chat-result-tag hit";
-                tag.textContent = `MOD แบน +${modCfg.ptsPerTroll}`;
+                tag.textContent = `MOD แบน +${ptsEach}`;
                 el.appendChild(tag);
             }
             updateViewers(modBonusViewers, true);
@@ -2499,10 +3039,33 @@
             }
         });
 
-        // คำนวณรายได้เข้า "งบสตรีม" ประจำวัน
-        const streamPayout = Math.round(state.viewers * 0.5) + (won ? 250 : 0);
+        // บันทึกสถิติคนดูเฉลี่ย + สูงสุดตลอดกาล (เริ่มวันใหม่ที่ 20% ของสูงสุด!)
+        state.completedDaysViewers.push(state.viewers);
+        if (state.peakViewers > state.allTimePeakViewers) {
+            state.allTimePeakViewers = state.peakViewers;
+        }
+        const newAvg = getAverageViewers();
+        const nextStartViewers = getStartingViewers();
+
+        // คำนวณรายได้เข้า "งบสตรีม" ประจำวัน (+ โบนัสอีเวนต์พิเศษประจำปฏิทินถ้าเตรียมอุปกรณ์พร้อม!)
+        const todayCal = getScheduledEventForDay(state.day);
+        const calCashBonus = (todayCal && isScheduledEventReady(todayCal))
+            ? (todayCal.template.budgetBonus || 0)
+            : 0;
+        const streamPayout = Math.round(state.viewers * 0.5) + (won ? 250 : 0) + calCashBonus;
         addBudget(streamPayout);
         const totalEarnedToday = streamPayout + state.dayDonateEarned;
+
+        // หลังจบ Day 2 ปลดล็อกฟีเจอร์แปลแชทภาษาเกาหลี!
+        let unlockNote = ` 📊 คนดูเฉลี่ยสะสม: ${newAvg.toLocaleString()} | เริ่มวันถัดไปที่ ${nextStartViewers.toLocaleString()} คน (20% ของสูงสุด)`;
+        if (state.day === 2 && !state.translatorUnlocked) {
+            state.translatorUnlocked = true;
+            syncTranslatorUI();
+            unlockNote += " 🔓 ปลดล็อกฟังก์ชันใหม่: 🌐 แปลแชท!";
+        }
+        if (calCashBonus > 0) {
+            unlockNote += ` ⭐ รับโบนัสอีเวนต์พิเศษ +${calCashBonus}฿!`;
+        }
 
         dom.sumFinalViewers.textContent = state.viewers.toLocaleString();
         dom.sumPeakViewers.textContent = state.peakViewers.toLocaleString();
@@ -2510,6 +3073,9 @@
         dom.sumWrong.textContent = `${state.totalMisses} ครั้ง`;
         dom.sumBestActivity.textContent = bestActText;
         dom.sumBudgetEarned.textContent = `+${totalEarnedToday.toLocaleString()}฿ (ไลฟ์ ${streamPayout}฿ + โดเนท ${state.dayDonateEarned}฿) • คงเหลือ ${state.budget.toLocaleString()}฿`;
+        if (unlockNote) {
+            dom.summarySubtitle.textContent += unlockNote;
+        }
 
         hideAllOverlays();
         dom.overlaySummary.classList.remove("hidden");
@@ -2563,6 +3129,14 @@
     });
 
     dom.btnShopBack.addEventListener("click", openHomeHub);
+    dom.shopTabGear.addEventListener("click", () => {
+        sfx.ensureCtx();
+        openShopModal("gear");
+    });
+    dom.shopTabSkills.addEventListener("click", () => {
+        sfx.ensureCtx();
+        openShopModal("skills");
+    });
 
     dom.btnThankDonate.addEventListener("pointerdown", (e) => {
         if (e.button !== 0 && e.pointerType === "mouse") return;
@@ -2609,6 +3183,17 @@
         openNewsModal();
     });
 
+    dom.tabCalendar.addEventListener("click", () => {
+        sfx.ensureCtx();
+        openCalendarModal();
+    });
+
+    dom.btnCalBack.addEventListener("click", openHomeHub);
+    dom.btnCalShop.addEventListener("click", () => {
+        sfx.ensureCtx();
+        openShopModal();
+    });
+
     dom.tabShop.addEventListener("click", () => {
         sfx.ensureCtx();
         openShopModal();
@@ -2627,6 +3212,13 @@
     dom.btnSound.addEventListener("click", () => {
         sfx.setEnabled(!sfx.enabled);
         syncSoundButtons();
+    });
+
+    dom.btnTranslate.addEventListener("click", () => {
+        if (!state.translatorUnlocked) return;
+        sfx.ensureCtx();
+        state.translatorEnabled = !state.translatorEnabled;
+        syncTranslatorUI();
     });
 
     // เริ่มเพลง BGM อัตโนมัติเมื่อผู้เล่นคลิกครั้งแรกบนหน้าเว็บ

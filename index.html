@@ -21,6 +21,7 @@
                             <nav class="menu-tabs" aria-label="เมนูหลัก">
                                 <button id="tab-play" class="menu-tab active" type="button">PLAY</button>
                                 <button id="tab-news" class="menu-tab" type="button">ข่าวกระแส</button>
+                                <button id="tab-calendar" class="menu-tab" type="button">ปฏิทิน</button>
                                 <button id="tab-shop" class="menu-tab" type="button">ร้านค้า</button>
                                 <button id="tab-tutorial" class="menu-tab" type="button">สอนเล่น</button>
                             </nav>
@@ -102,20 +103,51 @@
                         </div>
                     </div>
 
-                    <!-- VIEW 3: SHOP TAB -->
+                    <!-- VIEW 3: SHOP & SKILLS TAB -->
                     <div id="menu-view-shop" class="menu-view menu-subview hidden">
                         <div class="menu-panel-card">
                             <div class="home-top-row">
                                 <div>
-                                    <div class="card-tag">🛒 ร้านค้าอัปเกรดงบสตรีม</div>
+                                    <div class="card-tag">🛒 ร้านค้า &amp; ทักษะสตรีมเมอร์</div>
                                     <h2>อัปเกรดช่องพี่ปุ๋ย</h2>
                                 </div>
                                 <div class="home-budget-badge">💰 งบคงเหลือ: <strong id="shop-budget-val">0</strong>฿</div>
+                            </div>
+                            <div class="shop-subtabs">
+                                <button id="shop-tab-gear" class="shop-subtab active" type="button">🖥️ อุปกรณ์ &amp; ทีมงาน</button>
+                                <button id="shop-tab-skills" class="shop-subtab" type="button">⭐ ทักษะสตรีมเมอร์</button>
+                            </div>
+                            <div id="shop-career-bar" class="shop-career-bar hidden">
+                                <span>📊 คนดูเฉลี่ย: <strong id="career-avg-viewers">0</strong></span>
+                                <span>🏆 สูงสุดตลอดกาล: <strong id="career-peak-viewers">100</strong> (เริ่มวันใหม่ที่ <strong id="career-start-viewers">100</strong> คน)</span>
                             </div>
                             <div id="shop-items-list" class="shop-items-list">
                                 <!-- Populated by JS -->
                             </div>
                             <button id="btn-shop-back" class="btn-secondary" type="button">&larr; กลับหน้า PLAY</button>
+                        </div>
+                    </div>
+
+                    <!-- VIEW 4: CALENDAR TAB (Monthly Special Events) -->
+                    <div id="menu-view-calendar" class="menu-view menu-subview hidden">
+                        <div class="menu-panel-card calendar-panel-card">
+                            <div class="home-top-row">
+                                <div>
+                                    <div id="calendar-month-tag" class="card-tag">📅 ปฏิทินอีเวนต์ เดือนที่ 1 (28 วัน)</div>
+                                    <h2>ตารางอีเวนต์พิเศษประจำเดือน</h2>
+                                </div>
+                                <button id="btn-cal-shop" class="btn-secondary cal-shop-btn" type="button">🛒 ไปเตรียมอัปเกรด</button>
+                            </div>
+                            <div class="calendar-weekdays">
+                                <span>จ.</span><span>อ.</span><span>พ.</span><span>พฤ.</span><span>ศ.</span><span>ส.</span><span>อา.</span>
+                            </div>
+                            <div id="calendar-grid" class="calendar-grid">
+                                <!-- Populated by JS -->
+                            </div>
+                            <div id="calendar-detail-box" class="calendar-detail-box">
+                                คลิกที่วันที่มีไอคอน ⭐ เพื่อดูเงื่อนไขเตรียมตัวและโบนัสอีเวนต์พิเศษ
+                            </div>
+                            <button id="btn-cal-back" class="btn-secondary" type="button">&larr; กลับหน้า PLAY</button>
                         </div>
                     </div>
                 </div>
@@ -348,7 +380,9 @@
                 </div>
 
                 <div class="chat-footer">
-                    <span class="footer-tip">คลิกข้อความเกรียนเพื่อด่ากลับ</span>
+                    <button id="btn-translate" class="btn-translate locked" type="button" title="ปลดล็อกหลังจบ Day 2">
+                        🔒 แปลแชท (Day 3+)
+                    </button>
                     <button id="btn-sound" class="btn-sound" title="เปิด/ปิดเสียงเอฟเฟกต์">🔊 เสียง: เปิด</button>
                 </div>
             </aside>

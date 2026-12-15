@@ -1699,6 +1699,230 @@ html, body {
     background: #485163;
 }
 
+.btn-translate {
+    background: #2f3542;
+    color: #dfe4ea;
+    border: 1px solid #57606f;
+    border-radius: 6px;
+    padding: 4px 10px;
+    font-size: 0.76rem;
+    font-weight: 800;
+    cursor: pointer;
+    font-family: inherit;
+    transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+.btn-translate.locked {
+    opacity: 0.58;
+    cursor: not-allowed;
+}
+
+.btn-translate.active {
+    background: rgba(0, 168, 255, 0.24);
+    border-color: var(--joop-blue);
+    color: #70d6ff;
+}
+
+.btn-translate:hover:not(.locked) {
+    filter: brightness(1.12);
+}
+
+.chat-translation {
+    display: block;
+    margin-top: 3px;
+    font-size: 0.82rem;
+    color: #70d6ff;
+    font-weight: 600;
+}
+
+.chat-translation.hidden {
+    display: none;
+}
+
+/* ===========================
+   MONTHLY EVENT CALENDAR
+   =========================== */
+.calendar-panel-card {
+    max-width: 680px;
+    padding: 16px 20px;
+}
+
+.cal-shop-btn {
+    width: auto;
+    padding: 7px 12px;
+    font-size: 0.82rem;
+}
+
+.calendar-weekdays {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 5px;
+    margin: 8px 0 4px 0;
+    text-align: center;
+    font-size: 0.74rem;
+    font-weight: 800;
+    color: var(--text-muted);
+}
+
+.calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 5px;
+    margin-bottom: 10px;
+}
+
+.cal-cell {
+    background: #1c202a;
+    border: 1px solid #303646;
+    border-radius: 6px;
+    padding: 5px 6px;
+    min-height: 46px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    font-size: 0.76rem;
+    color: #dfe4ea;
+    text-align: left;
+    font-family: inherit;
+}
+
+.cal-cell.past {
+    opacity: 0.42;
+}
+
+.cal-cell.today {
+    border: 2px solid var(--joop-blue);
+    background: rgba(0, 168, 255, 0.16);
+    box-shadow: 0 0 10px rgba(0, 168, 255, 0.35);
+}
+
+.cal-cell.has-event {
+    cursor: pointer;
+    border-color: var(--warning);
+    background: rgba(255, 165, 2, 0.14);
+}
+
+.cal-cell.has-event.ready {
+    border-color: var(--success);
+    background: rgba(46, 213, 115, 0.14);
+}
+
+.cal-cell.has-event:hover,
+.cal-cell.selected {
+    filter: brightness(1.18);
+    transform: translateY(-1px);
+}
+
+.cal-day-num {
+    font-weight: 800;
+    font-size: 0.75rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.cal-event-mini {
+    font-size: 0.68rem;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: #ffeaa7;
+}
+
+.cal-cell.has-event.ready .cal-event-mini {
+    color: #7bed9f;
+}
+
+.calendar-detail-box {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-left: 4px solid var(--warning);
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin-bottom: 10px;
+    font-size: 0.82rem;
+    line-height: 1.45;
+    color: #dfe4ea;
+}
+
+.calendar-detail-box strong {
+    color: #fff;
+}
+
+.cal-req-ok {
+    color: var(--success);
+    font-weight: 800;
+}
+
+.cal-req-miss {
+    color: #ff6b81;
+    font-weight: 800;
+}
+
+/* ===========================
+   SHOP SUBTABS & STREAMER SKILLS
+   =========================== */
+.shop-subtabs {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.shop-subtab {
+    flex: 1;
+    background: #1d212b;
+    color: #c8d6e5;
+    border: 1px solid #353b48;
+    border-radius: 7px;
+    padding: 8px 12px;
+    font-size: 0.84rem;
+    font-weight: 800;
+    cursor: pointer;
+    font-family: inherit;
+    transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+}
+
+.shop-subtab.active {
+    background: rgba(0, 168, 255, 0.2);
+    border-color: var(--joop-blue);
+    color: #ffffff;
+}
+
+.shop-career-bar {
+    margin-top: 10px;
+    background: rgba(255, 165, 2, 0.1);
+    border: 1px solid rgba(255, 165, 2, 0.35);
+    border-radius: 7px;
+    padding: 7px 12px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 0.78rem;
+    color: #dfe4ea;
+}
+
+.shop-career-bar strong {
+    color: var(--warning);
+}
+
+.skill-req-tag {
+    display: inline-block;
+    margin-top: 3px;
+    font-size: 0.74rem;
+    font-weight: 700;
+}
+
+.skill-req-tag.ok { color: var(--success); }
+.skill-req-tag.locked { color: #ff6b81; }
+
+.float-delta.crit {
+    color: #ffd32a;
+    font-size: 1.7rem;
+    text-shadow: 0 0 12px rgba(255, 211, 42, 0.85), 0 2px 6px rgba(0, 0, 0, 0.9);
+}
+
 .hidden {
     display: none !important;
 }
