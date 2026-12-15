@@ -1238,6 +1238,100 @@ html, body {
     font-size: 0.66rem;
 }
 
+/* ===========================
+   TUTORIAL COACH & HIGHLIGHT
+   =========================== */
+.tutorial-coach {
+    position: relative;
+    z-index: 12;
+    margin: 8px 18px 0 18px;
+    max-width: 560px;
+    background: rgba(14, 18, 28, 0.92);
+    border: 2px solid var(--warning);
+    border-radius: 10px;
+    padding: 9px 13px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.86rem;
+    line-height: 1.4;
+    color: #fff;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.5);
+}
+
+.tutorial-coach-badge {
+    flex-shrink: 0;
+    background: var(--warning);
+    color: #111;
+    font-size: 0.72rem;
+    font-weight: 900;
+    padding: 3px 8px;
+    border-radius: 6px;
+    letter-spacing: 0.5px;
+}
+
+.tutorial-card {
+    border-top-color: var(--warning);
+}
+
+.tutorial-desc {
+    color: var(--text-muted);
+    font-size: 0.94rem;
+    line-height: 1.45;
+    margin-bottom: 14px;
+}
+
+.chat-msg.tutorial-hint {
+    border-color: var(--warning) !important;
+    background: rgba(255, 165, 2, 0.16);
+    animation: tutorialPulse 1s ease-in-out infinite;
+}
+
+.chat-hint-pill {
+    display: inline-block;
+    margin-left: 6px;
+    background: var(--warning);
+    color: #111;
+    font-size: 0.76rem;
+    font-weight: 900;
+    padding: 2px 8px;
+    border-radius: 999px;
+    vertical-align: middle;
+    animation: arrowBounceX 0.7s ease-in-out infinite;
+}
+
+.donate-tutorial-arrow {
+    margin-top: 8px;
+    background: var(--warning);
+    color: #111;
+    font-size: 0.8rem;
+    font-weight: 900;
+    text-align: center;
+    padding: 5px 10px;
+    border-radius: 6px;
+    animation: arrowBounceY 0.7s ease-in-out infinite;
+}
+
+.donate-alert.tutorial-paused {
+    border-color: var(--warning);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65), 0 0 22px rgba(255, 165, 2, 0.55);
+}
+
+@keyframes arrowBounceX {
+    0%, 100% { transform: translateX(0); }
+    50% { transform: translateX(5px); }
+}
+
+@keyframes arrowBounceY {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-4px); }
+}
+
+@keyframes tutorialPulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(255, 165, 2, 0.5); }
+    50% { box-shadow: 0 0 0 5px rgba(255, 165, 2, 0); }
+}
+
 /* Round End Card */
 .round-end-card p {
     color: var(--text-muted);

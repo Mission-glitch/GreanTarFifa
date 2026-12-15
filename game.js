@@ -934,6 +934,15 @@
         roundMisses: 0,
         roundTrollsSpawned: 0,
         activityStats: {},
+        // Tutorial mode (2 rounds before real game)
+        inTutorial: false,
+        tutorialRound: 0,
+        tutorialDone: false,
+        tutorialPausedFor: null, // null | "troll" | "donate"
+        tutorialStepQueue: [],
+        savedBudgetBeforeTutorial: 0,
+        savedEventBeforeTutorial: null,
+        tutorialTimeouts: [],
         // Chat scroll & hover-freeze state
         chatPinnedToBottom: true,
         isHoveringChat: false,
@@ -974,12 +983,25 @@
         donateMsg: document.getElementById("donate-msg"),
         donateTimerFill: document.getElementById("donate-timer-fill"),
         btnThankDonate: document.getElementById("btn-thank-donate"),
+        donateTutorialArrow: document.getElementById("donate-tutorial-arrow"),
+        // Tutorial UI
+        tutorialCoach: document.getElementById("tutorial-coach"),
+        tutorialCoachBadge: document.getElementById("tutorial-coach-badge"),
+        tutorialCoachText: document.getElementById("tutorial-coach-text"),
+        overlayTutorial: document.getElementById("overlay-tutorial"),
+        tutorialCardTag: document.getElementById("tutorial-card-tag"),
+        tutorialCardTitle: document.getElementById("tutorial-card-title"),
+        tutorialCardDesc: document.getElementById("tutorial-card-desc"),
+        tutorialCardSteps: document.getElementById("tutorial-card-steps"),
+        btnTutorialSkip: document.getElementById("btn-tutorial-skip"),
+        btnTutorialStart: document.getElementById("btn-tutorial-start"),
         // Main Menu (Inside Stream Area)
         mainMenuScreen: document.getElementById("main-menu-screen"),
         menuNameplateDay: document.getElementById("menu-nameplate-day"),
         tabPlay: document.getElementById("tab-play"),
         tabNews: document.getElementById("tab-news"),
         tabShop: document.getElementById("tab-shop"),
+        tabTutorial: document.getElementById("tab-tutorial"),
         btnMenuSound: document.getElementById("btn-menu-sound"),
         menuViewPlay: document.getElementById("menu-view-play"),
         menuViewNews: document.getElementById("menu-view-news"),
@@ -1052,6 +1074,7 @@
     }
 
     function hideAllOverlays() {
+        dom.overlayTutorial.classList.add("hidden");
         dom.overlayAction.classList.add("hidden");
         dom.overlayRoundEnd.classList.add("hidden");
         dom.overlayBabyEvent.classList.add("hidden");
@@ -1164,11 +1187,19 @@
     }
 
     function updateHud() {
-        dom.hudDay.textContent = `DAY ${state.day}`;
-        dom.hudRound.textContent = `ROUND ${state.round} / ${MAX_ROUNDS}`;
-        dom.hudEventName.textContent = state.newsReadToday && state.currentEvent
-            ? state.currentEvent.name
-            : "ยังไม่ดูข่าววันนี้";
+        if (state.inTutorial) {
+            dom.hudDay.textContent = "TUTORIAL";
+            dom.hudRound.textContent = `รอบฝึก ${state.tutorialRound} / 2`;
+            dom.hudEventName.textContent = state.tutorialRound === 1
+                ? "บทเรียนที่ 1: จับเกรียนในแชท"
+                : "บทเรียนที่ 2: กระแส & โดเนท";
+        } else {
+            dom.hudDay.textContent = `DAY ${state.day}`;
+            dom.hudRound.textContent = `ROUND ${state.round} / ${MAX_ROUNDS}`;
+            dom.hudEventName.textContent = state.newsReadToday && state.currentEvent
+                ? state.currentEvent.name
+                : "ยังไม่ดูข่าววันนี้";
+        }
         dom.viewerCount.textContent = state.viewers.toLocaleString("en-US");
         dom.budgetAmount.textContent = state.budget.toLocaleString("en-US");
     }
@@ -1178,12 +1209,19 @@
         clearTimeout(state.chatTimeout);
         clearTimeout(state.donateSpawnTimeout);
         clearInterval(state.donateTickInterval);
+        state.tutorialTimeouts.forEach((t) => clearTimeout(t));
+        state.tutorialTimeouts = [];
         state.liveInterval = null;
         state.chatTimeout = null;
         state.donateSpawnTimeout = null;
         state.donateTickInterval = null;
         state.activeDonation = null;
+        state.tutorialPausedFor = null;
+        state.tutorialStepQueue = [];
         dom.donateAlert.classList.add("hidden");
+        dom.donateAlert.classList.remove("tutorial-paused");
+        dom.donateTutorialArrow.classList.add("hidden");
+        dom.tutorialCoach.classList.add("hidden");
     }
 
     function stopAmbientChat() {
@@ -1601,13 +1639,295 @@
         dom.overlayAction.classList.remove("hidden");
     }
 
-    // ตรวจสอบอีเวนต์ลูกสาวตื่น (โอกาส 1 ใน 8, เกิดได้ 1 ครั้งต่อวันเท่านั้น!)
+    // ตรวจสอบอีเวนต์ลูกสาวตื่น (โอกาส 1 ใน 8, เกิดได้ 1 ครั้งต่อวันเท่านั้น — ไม่เกิดในโหมด Tutorial)
     function handleActivityChosen(activity) {
-        if (!state.babyEventTriggeredToday && Math.random() < 1 / 8) {
+        if (!state.inTutorial && !state.babyEventTriggeredToday && Math.random() < 1 / 8) {
             triggerBabyWakeEvent();
             return;
         }
         startLiveRound(activity);
+    }
+
+    // =========================================
+    // 7.5 INTERACTIVE 2-ROUND TUTORIAL
+    // =========================================
+    function openTutorialIntro() {
+        clearLiveTimers();
+        hideSpeech();
+        dom.mainMenuScreen.classList.add("hidden");
+        state.phase = "tutorial_intro";
+
+        dom.tutorialCardTag.textContent = "📖 โหมดฝึกซ้อม (2 รอบ)";
+        dom.tutorialCardTitle.textContent = "ซ้อมมือก่อนเปิดไลฟ์จริง!";
+        dom.tutorialCardDesc.textContent = "ลองสตรีมสั้นๆ 2 รอบเพื่อเรียนรู้ระบบหลัก: การจับเกรียน, การเลือกคอนเทนต์ตามกระแส และการกดขอบคุณโดเนท";
+        dom.tutorialCardSteps.innerHTML = `
+            <div class="rule-item">1️⃣ <strong>รอบฝึกที่ 1:</strong> เอาเมาส์ชี้ในแชท (แชทจะหยุดเลื่อน) แล้วคลิก <strong>ข้อความเกรียน</strong> เพื่อด่ากลับ — ห้ามคลิกคนดูประจำ (ป้าย F / ☕) หรือแชทปกติ!</div>
+            <div class="rule-item">2️⃣ <strong>รอบฝึกที่ 2:</strong> เลือกคอนเทนต์ให้ตรงกระแส และรีบกด <strong>🙏 ขอบคุณโดเนท</strong> ให้ทันเพื่อรับโบนัส +20%</div>
+        `;
+        dom.btnTutorialSkip.classList.remove("hidden");
+        dom.btnTutorialSkip.textContent = "ข้ามไปเล่นจริงเลย";
+        dom.btnTutorialStart.textContent = "เริ่มฝึกซ้อม (รอบ 1/2) →";
+        dom.btnTutorialStart.dataset.action = "start_t1";
+
+        hideAllOverlays();
+        dom.overlayTutorial.classList.remove("hidden");
+    }
+
+    function beginTutorialMode() {
+        state.inTutorial = true;
+        state.tutorialRound = 1;
+        state.savedBudgetBeforeTutorial = state.budget;
+        state.savedEventBeforeTutorial = state.currentEvent;
+        state.viewers = 100;
+        state.combo = 0;
+        updateComboUI();
+        updateHud();
+
+        // รอบฝึกที่ 1: เข้าสู่ "นั่งคุยสัพเพเหระ" ทันทีเพื่อฝึกคลิกจับเกรียน
+        const talkAct = ACTIVITIES.find((a) => a.id === "talk");
+        startLiveRound(talkAct);
+    }
+
+    function startTutorialRound2Select() {
+        state.tutorialRound = 2;
+        // ใช้ Event มาสค์ไรเดอร์เป็นโจทย์ฝึกซ้อมรอบ 2
+        const riderEvent = DAILY_EVENTS.find((e) => e.id === "event_rider") || DAILY_EVENTS[0];
+        state.currentEvent = riderEvent;
+        state.newsReadToday = true;
+        openActionSelection();
+        dom.actionRoundTag.textContent = "📖 TUTORIAL รอบ 2 / 2 — ลองเลือกคอนเทนต์ให้ตรงกระแส!";
+        dom.actionEventReminder.textContent = `${riderEvent.name} (แนะนำ: 🦗 คุยมาสค์ไรเดอร์)`;
+    }
+
+    function showTutorialComplete() {
+        clearLiveTimers();
+        hideSpeech();
+        hideStreamBackground();
+        dom.timerContainer.classList.add("hidden");
+        setExpression("happy");
+        sfx.playVictory();
+
+        dom.tutorialCardTag.textContent = "🎓 ผ่านการฝึกซ้อมแล้ว!";
+        dom.tutorialCardTitle.textContent = "พร้อมเปิดไลฟ์จริงแล้วครับพี่ปุ๋ย!";
+        dom.tutorialCardDesc.textContent = "คุณรู้พื้นฐานครบแล้ว! ต่อไปคือของจริง 7 รอบ/วัน ปั้นยอดคนดูจาก 100 → 900+ ให้ได้!";
+        dom.tutorialCardSteps.innerHTML = `
+            <div class="rule-item">📰 <strong>เช็กข่าวกระแส:</strong> อ่านข่าวก่อนเริ่มวันเพื่อเลือกคอนเทนต์ให้ปัง และอย่าแช่เกมเดิมนาน (ยกเว้นเกมกระแสดี/คนดูติดใจ)</div>
+            <div class="rule-item">💰 <strong>งบสตรีม & ร้านค้า:</strong> จบวันได้เงินไปอัปคอม ซื้อเกมใหม่ หรือจ้างมอดแบนเกรียนออโต้</div>
+            <div class="rule-item">👶 <strong>ระวังอีเวนต์พิเศษ:</strong> โอกาส 1 ใน 8 ที่ลูกสาวพี่ปุ๋ยจะตื่นกลางไลฟ์ (เสียรอบฟรี 1 รอบ)</div>
+        `;
+        dom.btnTutorialSkip.classList.add("hidden");
+        dom.btnTutorialStart.textContent = "เข้าสู่สตรีมจริง (Day 1) 🔴";
+        dom.btnTutorialStart.dataset.action = "finish_tutorial";
+
+        hideAllOverlays();
+        dom.overlayTutorial.classList.remove("hidden");
+    }
+
+    function exitTutorialToRealGame() {
+        clearLiveTimers();
+        state.inTutorial = false;
+        state.tutorialRound = 0;
+        state.tutorialDone = true;
+        // คืนค่างบสตรีม + อีเวนต์จริง และรีเซ็ตคนดูเป็น 100 สำหรับเริ่มเล่นจริง
+        state.budget = state.savedBudgetBeforeTutorial;
+        if (state.savedEventBeforeTutorial) {
+            state.currentEvent = state.savedEventBeforeTutorial;
+        }
+        state.viewers = 100;
+        state.peakViewers = 100;
+        state.combo = 0;
+        state.maxCombo = 0;
+        state.totalHits = 0;
+        state.totalMisses = 0;
+        state.round = 1;
+        state.consecutiveGameId = null;
+        state.consecutiveGameCount = 0;
+        state.dayDonateEarned = 0;
+        state.dayDonateCount = 0;
+        state.activityStats = {};
+        updateComboUI();
+        updateHud();
+
+        dom.chatFeed.innerHTML = "";
+        appendChatElement({ name: "chat001", color: "#f1c40f", badges: [] }, "พี่ปุ๋ยฮะๆ");
+        openActionSelection();
+    }
+
+    function spawnTutorialTroll(viewer, text, replyType, coachHint) {
+        state.roundTrollsSpawned++;
+        const el = appendChatElement(viewer, text, {
+            clickable: true,
+            isToxic: true,
+            replyType,
+            extraClass: "tutorial-hint"
+        });
+        const hint = document.createElement("span");
+        hint.className = "chat-hint-pill";
+        hint.textContent = "⬅️ คลิกด่าเกรียนนี้!";
+        el.appendChild(hint);
+        // เลื่อนลงให้เห็นข้อความเกรียนที่ต้องกดทันที
+        scrollChatToBottom();
+        sfx.playChatPop();
+
+        // หยุดเวลาชั่วคราวใน Tutorial จนกว่าผู้เล่นจะกดด่าเกรียน!
+        state.tutorialPausedFor = "troll";
+        dom.tutorialCoachBadge.textContent = `⏸️ หยุดเวลา (TUTORIAL ${state.tutorialRound}/2)`;
+        dom.tutorialCoachText.innerHTML = coachHint;
+    }
+
+    function advanceTutorialQueue() {
+        if (!state.inTutorial || state.phase !== "live") return;
+        if (state.tutorialPausedFor) return;
+        if (state.tutorialStepQueue.length === 0) return;
+
+        const nextStep = state.tutorialStepQueue.shift();
+        const id = setTimeout(() => {
+            if (!state.inTutorial || state.phase !== "live" || state.tutorialPausedFor) return;
+            nextStep.run();
+            if (!state.tutorialPausedFor) {
+                advanceTutorialQueue();
+            }
+        }, nextStep.delay);
+        state.tutorialTimeouts.push(id);
+    }
+
+    function resumeTutorialAfterAction(actionType) {
+        if (!state.inTutorial || state.tutorialPausedFor !== actionType) return;
+        state.tutorialPausedFor = null;
+        dom.tutorialCoachBadge.textContent = `TUTORIAL ${state.tutorialRound}/2`;
+        dom.tutorialCoachText.innerHTML = state.tutorialRound === 1
+            ? "เยี่ยมมาก! สังเกตแชทต่อไป — ห้ามคลิกคนดูประจำ (ป้าย F / ☕) หรือแชทปกติเด็ดขาด"
+            : "สุดยอด! ดูแชทต่อไปแล้วเก็บเกรียนให้ครบนะ!";
+        advanceTutorialQueue();
+    }
+
+    function runTutorialRoundScript() {
+        state.tutorialPausedFor = null;
+        state.tutorialStepQueue = [];
+
+        if (state.tutorialRound === 1) {
+            dom.tutorialCoachBadge.textContent = "TUTORIAL 1/2";
+            dom.tutorialCoachText.innerHTML = "ดูแชทฝั่งขวา — <strong>คนดูประจำ (ป้าย F / ☕)</strong> และแชทปกติห้ามกดด่านะ รอเกรียนโผล่!";
+            dom.tutorialCoach.classList.remove("hidden");
+
+            state.tutorialStepQueue = [
+                {
+                    delay: 600,
+                    run: () => {
+                        appendChatElement(REGULAR_VIEWERS[0], "ดีครับพี่ปุ๋ย", { clickable: true, isToxic: false });
+                        sfx.playChatPop();
+                    }
+                },
+                {
+                    delay: 1400,
+                    run: () => {
+                        spawnTutorialTroll(
+                            { name: "toxic_boy", color: "#ff6b81", badges: [] },
+                            "พูดมากฉิบหาย น่าเบื่อว่ะ",
+                            "talk_boring",
+                            "มีเกรียนโผล่แล้ว! <strong>คลิกข้อความที่มีลูกศร ⬅️</strong> เพื่อด่ากลับได้เลย (หยุดเวลาไว้ให้แล้ว)"
+                        );
+                    }
+                },
+                {
+                    delay: 1300,
+                    run: () => {
+                        appendChatElement(REGULAR_VIEWERS[2], "เออจริงพี่ เห็นด้วยเลย", { clickable: true, isToxic: false });
+                        sfx.playChatPop();
+                    }
+                },
+                {
+                    delay: 1500,
+                    run: () => {
+                        appendChatElement(
+                            { name: "SweetEgg", color: "#70a1ff", badges: [] },
+                            "พี่ปุ๋ยเริ่มออกทะเลแล้วนะ555",
+                            { clickable: true, isToxic: false }
+                        );
+                        sfx.playChatPop();
+                        dom.tutorialCoachText.innerHTML = "อันนี้เป็น <strong>แชทแซวขำๆ (ตัวหลอก)</strong> ห้ามกดด่านะครับ! รอเกรียนตัวจริงโผล่";
+                    }
+                },
+                {
+                    delay: 1800,
+                    run: () => {
+                        spawnTutorialTroll(
+                            { name: "hater99", color: "#ffa502", badges: [] },
+                            "คุยไรไร้สาระว่ะ ไปเล่นเกมได้ยัง",
+                            "go_play_game",
+                            "เกรียนมาอีกคนแล้ว! <strong>คลิกข้อความที่มีลูกศร ⬅️</strong> เพื่อทำ Combo x2!"
+                        );
+                    }
+                },
+                {
+                    delay: 1400,
+                    run: () => {
+                        appendChatElement(REGULAR_VIEWERS[4], "555555555", { clickable: true, isToxic: false });
+                        sfx.playChatPop();
+                    }
+                }
+            ];
+            advanceTutorialQueue();
+        } else if (state.tutorialRound === 2) {
+            dom.tutorialCoachBadge.textContent = "TUTORIAL 2/2";
+            dom.tutorialCoachText.innerHTML = "รอบนี้มาฝึกจับเกรียน + <strong>รับโดเนท!</strong> ถ้ามีโดเนทเด้งขึ้นมาให้รีบกดขอบคุณทันที";
+            dom.tutorialCoach.classList.remove("hidden");
+
+            state.tutorialStepQueue = [
+                {
+                    delay: 700,
+                    run: () => {
+                        appendChatElement(REGULAR_VIEWERS[1], "ไรเดอร์ภาคนี้ดีจริงพี่", { clickable: true, isToxic: false });
+                        sfx.playChatPop();
+                    }
+                },
+                {
+                    delay: 1400,
+                    run: () => {
+                        spawnTutorialTroll(
+                            { name: "dark_knight", color: "#dfe4ea", badges: [] },
+                            "โตจนป่านนี้ยังดูการ์ตูนเด็กอีกเหรอวะ",
+                            "rider_kids",
+                            "เกรียนแซะไรเดอร์มาแล้ว! <strong>คลิกข้อความที่มีลูกศร ⬅️</strong> เพื่อด่าสวนเลย!"
+                        );
+                    }
+                },
+                {
+                    delay: 1300,
+                    run: () => {
+                        state.tutorialPausedFor = "donate";
+                        triggerDonationAlert({
+                            donorName: "Yalloyy",
+                            amount: 100,
+                            msg: "เอาไปซื้อเข็มขัดไรเดอร์ครับพี่ปุ๋ย",
+                            durationSec: 5.5,
+                            pauseInTutorial: true
+                        });
+                        dom.tutorialCoachBadge.textContent = "⏸️ หยุดเวลา (TUTORIAL 2/2)";
+                        dom.tutorialCoachText.innerHTML = "มีโดเนทเด้งเข้ามาแล้ว! <strong>กดปุ่มสีเขียว 🙏 ขอบคุณโดเนท!</strong> ตามลูกศรชี้เพื่อรับโบนัส +20% และคนดูเพิ่ม!";
+                    }
+                },
+                {
+                    delay: 1600,
+                    run: () => {
+                        appendChatElement(REGULAR_VIEWERS[13], "ฉากแปลงร่างโคตรเท่พี่", { clickable: true, isToxic: false });
+                        sfx.playChatPop();
+                    }
+                },
+                {
+                    delay: 1500,
+                    run: () => {
+                        spawnTutorialTroll(
+                            { name: "xX_Sniper_Xx", color: "#ff9ff3", badges: [] },
+                            "Kids show lol",
+                            "rider_kids",
+                            "เกรียนพิมพ์อังกฤษมาอีกคน! <strong>คลิกข้อความที่มีลูกศร ⬅️</strong> เพื่อเก็บให้เรียบ!"
+                        );
+                    }
+                }
+            ];
+            advanceTutorialQueue();
+        }
     }
 
     function triggerBabyWakeEvent() {
@@ -1676,7 +1996,8 @@
         hideSpeech();
         state.phase = "live";
         state.currentActivity = activity;
-        state.timeLeft = ROUND_DURATION_SEC;
+        const roundDuration = state.inTutorial ? 12 : ROUND_DURATION_SEC;
+        state.timeLeft = roundDuration;
         state.roundStartViewers = state.viewers;
         state.roundHits = 0;
         state.roundMisses = 0;
@@ -1763,8 +2084,10 @@
         showStreamBackground(activity.bg);
 
         // Timer UI
-        dom.timerActivityLabel.textContent = `🔴 LIVE: ${activity.name}`;
-        dom.timerSeconds.textContent = `${ROUND_DURATION_SEC.toFixed(1)}s`;
+        dom.timerActivityLabel.textContent = state.inTutorial
+            ? `📖 TUTORIAL ${state.tutorialRound}/2: ${activity.name}`
+            : `🔴 LIVE: ${activity.name}`;
+        dom.timerSeconds.textContent = `${roundDuration.toFixed(1)}s`;
         dom.timerSeconds.classList.remove("urgent");
         dom.timerFill.classList.remove("urgent");
         dom.timerFill.style.width = "100%";
@@ -1773,14 +2096,20 @@
         dom.chatModeHint.textContent = "คลิกแชทเกรียน (Toxic) เพื่อด่ากลับ!";
         scrollChatToBottom();
 
-        const passivePerSecond = totalPassiveForRound / ROUND_DURATION_SEC;
+        const passivePerSecond = totalPassiveForRound / roundDuration;
         let passiveAccumulator = 0;
 
         const tickMs = 100;
         state.liveInterval = setInterval(() => {
+            // ในโหมด Tutorial ถ้าหยุดเวลาไว้ให้กดเกรียนหรือโดเนท ให้ค้างเวลาไว้ก่อน
+            if (state.inTutorial && state.tutorialPausedFor) {
+                dom.timerSeconds.textContent = `⏸️ ${state.timeLeft.toFixed(1)}s`;
+                return;
+            }
+
             state.timeLeft = Math.max(0, state.timeLeft - tickMs / 1000);
             dom.timerSeconds.textContent = `${state.timeLeft.toFixed(1)}s`;
-            dom.timerFill.style.width = `${(state.timeLeft / ROUND_DURATION_SEC) * 100}%`;
+            dom.timerFill.style.width = `${(state.timeLeft / roundDuration) * 100}%`;
 
             if (state.timeLeft <= 4.0) {
                 dom.timerSeconds.classList.add("urgent");
@@ -1801,8 +2130,12 @@
             }
         }, tickMs);
 
-        scheduleNextChat(350);
-        scheduleDonationForRound();
+        if (state.inTutorial) {
+            runTutorialRoundScript();
+        } else {
+            scheduleNextChat(350);
+            scheduleDonationForRound();
+        }
     }
 
     // =========================================
@@ -1818,11 +2151,11 @@
         }, delayMs);
     }
 
-    function triggerDonationAlert() {
-        const donor = pickViewer(false);
-        const amount = pickRandom(DONATE_AMOUNTS);
-        const msg = pickRandom(DONATE_MESSAGES);
-        const durationSec = 4.2;
+    function triggerDonationAlert(custom = null) {
+        const donor = custom ? { name: custom.donorName } : pickViewer(false);
+        const amount = custom ? custom.amount : pickRandom(DONATE_AMOUNTS);
+        const msg = custom ? custom.msg : pickRandom(DONATE_MESSAGES);
+        const durationSec = custom ? custom.durationSec : 4.2;
 
         state.activeDonation = {
             donorName: donor.name,
@@ -1837,12 +2170,20 @@
         dom.donateMsg.textContent = `"${msg}"`;
         dom.donateTimerFill.style.width = "100%";
         dom.donateAlert.classList.remove("hidden");
+
+        const isTutorialPause = Boolean(custom && custom.pauseInTutorial && state.inTutorial);
+        dom.donateAlert.classList.toggle("tutorial-paused", isTutorialPause);
+        dom.donateTutorialArrow.classList.toggle("hidden", !isTutorialPause);
         sfx.playDonate();
 
         clearInterval(state.donateTickInterval);
         state.donateTickInterval = setInterval(() => {
             if (!state.activeDonation || state.phase !== "live") {
                 clearInterval(state.donateTickInterval);
+                return;
+            }
+            // ใน Tutorial หยุดแถบเวลาโดเนทไว้ให้กดทันแน่นอน
+            if (state.inTutorial && state.tutorialPausedFor === "donate") {
                 return;
             }
             state.activeDonation.timeLeft = Math.max(0, state.activeDonation.timeLeft - 0.1);
@@ -1861,6 +2202,8 @@
         clearInterval(state.donateTickInterval);
         state.activeDonation = null;
         dom.donateAlert.classList.add("hidden");
+        dom.donateAlert.classList.remove("tutorial-paused");
+        dom.donateTutorialArrow.classList.add("hidden");
 
         // ได้ยอดโดเนท + โบนัส 20% + คนดูเพิ่ม!
         const bonusCash = Math.round(d.amount * 0.2);
@@ -1877,6 +2220,7 @@
         triggerStreamEffect("flash-green");
         sfx.playCash();
         triggerChatLaughBurst("donate");
+        resumeTutorialAfterAction("donate");
     }
 
     function expireActiveDonation() {
@@ -1975,6 +2319,10 @@
             updateViewers(gain, true);
             updateComboUI();
 
+            msgEl.classList.remove("tutorial-hint");
+            const hintPill = msgEl.querySelector(".chat-hint-pill");
+            if (hintPill) hintPill.remove();
+
             msgEl.classList.add("clicked-hit");
             const tag = document.createElement("span");
             tag.className = "chat-result-tag hit";
@@ -1987,6 +2335,7 @@
             triggerStreamEffect("shake");
             sfx.playRoast();
             triggerChatLaughBurst("roast");
+            resumeTutorialAfterAction("troll");
         } else {
             state.combo = 0;
             state.roundMisses++;
@@ -2088,14 +2437,25 @@
             dom.roundEndDesc.textContent = `เผลอไปด่าคนดูดีๆ ${state.roundMisses} ครั้ง ระวังข้อความแซวตัวหลอกในรอบหน้านะ!${modSummaryNote}`;
         }
 
-        dom.roundEndTag.textContent = `จบรอบที่ ${state.round} / ${MAX_ROUNDS}`;
-        dom.roundEndDelta.textContent = roundDelta >= 0 ? `+${roundDelta}` : `${roundDelta}`;
-        dom.roundEndDelta.className = `val ${roundDelta >= 0 ? "good" : "bad"}`;
-        dom.roundEndHits.textContent = state.roundHits;
-        dom.roundEndMisses.textContent = state.roundMisses;
-        dom.btnNextRound.textContent = state.round >= MAX_ROUNDS
-            ? "ดูสรุปผลประจำวัน 📊"
-            : `ไปรอบที่ ${state.round + 1} / ${MAX_ROUNDS} →`;
+        if (state.inTutorial) {
+            dom.roundEndTag.textContent = `📖 จบรอบฝึกซ้อมที่ ${state.tutorialRound} / 2`;
+            dom.roundEndDelta.textContent = roundDelta >= 0 ? `+${roundDelta}` : `${roundDelta}`;
+            dom.roundEndDelta.className = `val ${roundDelta >= 0 ? "good" : "bad"}`;
+            dom.roundEndHits.textContent = state.roundHits;
+            dom.roundEndMisses.textContent = state.roundMisses;
+            dom.btnNextRound.textContent = state.tutorialRound === 1
+                ? "ไปรอบฝึกที่ 2 / 2 (เลือกคอนเทนต์ & โดเนท) →"
+                : "จบการฝึกซ้อม! ดูสรุปก่อนลุยจริง 🎓";
+        } else {
+            dom.roundEndTag.textContent = `จบรอบที่ ${state.round} / ${MAX_ROUNDS}`;
+            dom.roundEndDelta.textContent = roundDelta >= 0 ? `+${roundDelta}` : `${roundDelta}`;
+            dom.roundEndDelta.className = `val ${roundDelta >= 0 ? "good" : "bad"}`;
+            dom.roundEndHits.textContent = state.roundHits;
+            dom.roundEndMisses.textContent = state.roundMisses;
+            dom.btnNextRound.textContent = state.round >= MAX_ROUNDS
+                ? "ดูสรุปผลประจำวัน 📊"
+                : `ไปรอบที่ ${state.round + 1} / ${MAX_ROUNDS} →`;
+        }
 
         hideAllOverlays();
         dom.overlayRoundEnd.classList.remove("hidden");
@@ -2158,10 +2518,16 @@
     // =========================================
     // 11. EVENT LISTENERS & BOOT
     // =========================================
-    dom.btnStartDay.addEventListener("click", () => {
+    function handleStartStreamClicked() {
         sfx.ensureCtx();
-        openActionSelection();
-    });
+        if (!state.tutorialDone && state.day === 1) {
+            openTutorialIntro();
+        } else {
+            openActionSelection();
+        }
+    }
+
+    dom.btnStartDay.addEventListener("click", handleStartStreamClicked);
 
     dom.btnOpenNews.addEventListener("click", () => {
         sfx.ensureCtx();
@@ -2169,9 +2535,26 @@
     });
 
     dom.btnNewsBack.addEventListener("click", openHomeHub);
-    dom.btnNewsStart.addEventListener("click", () => {
+    dom.btnNewsStart.addEventListener("click", handleStartStreamClicked);
+
+    dom.tabTutorial.addEventListener("click", () => {
         sfx.ensureCtx();
+        openTutorialIntro();
+    });
+
+    dom.btnTutorialSkip.addEventListener("click", () => {
+        sfx.ensureCtx();
+        state.tutorialDone = true;
         openActionSelection();
+    });
+
+    dom.btnTutorialStart.addEventListener("click", () => {
+        sfx.ensureCtx();
+        if (dom.btnTutorialStart.dataset.action === "finish_tutorial") {
+            exitTutorialToRealGame();
+        } else {
+            beginTutorialMode();
+        }
     });
 
     dom.btnOpenShop.addEventListener("click", () => {
@@ -2188,6 +2571,14 @@
     });
 
     function advanceRoundOrFinish() {
+        if (state.inTutorial) {
+            if (state.tutorialRound === 1) {
+                startTutorialRound2Select();
+            } else {
+                showTutorialComplete();
+            }
+            return;
+        }
         if (state.round >= MAX_ROUNDS) {
             showDaySummary();
         } else {

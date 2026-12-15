@@ -22,6 +22,7 @@
                                 <button id="tab-play" class="menu-tab active" type="button">PLAY</button>
                                 <button id="tab-news" class="menu-tab" type="button">ข่าวกระแส</button>
                                 <button id="tab-shop" class="menu-tab" type="button">ร้านค้า</button>
+                                <button id="tab-tutorial" class="menu-tab" type="button">สอนเล่น</button>
                             </nav>
                         </div>
                         <div class="menu-top-right">
@@ -165,6 +166,12 @@
                     </div>
                 </div>
 
+                <!-- Live Tutorial Coach Banner -->
+                <div id="tutorial-coach" class="tutorial-coach hidden" role="status">
+                    <span id="tutorial-coach-badge" class="tutorial-coach-badge">TUTORIAL 1/2</span>
+                    <span id="tutorial-coach-text"></span>
+                </div>
+
                 <!-- Floating delta popups container -->
                 <div id="floating-popups" aria-hidden="true"></div>
 
@@ -184,6 +191,9 @@
                     <button id="btn-thank-donate" class="btn-thank-donate" type="button">
                         🙏 ขอบคุณโดเนท! (+คนดู &amp; โบนัส +20%)
                     </button>
+                    <div id="donate-tutorial-arrow" class="donate-tutorial-arrow hidden">
+                        ⬆️ กดขอบคุณโดเนทตรงนี้! (หยุดเวลาไว้ให้แล้ว)
+                    </div>
                 </div>
 
                 <!-- Speech Bubble -->
@@ -202,6 +212,25 @@
                 </div>
 
                 <!-- PHASE OVERLAYS (Inside Stream Area so Chat stays visible!) -->
+                <!-- 1.8 Tutorial Intro / Complete Overlay -->
+                <section id="overlay-tutorial" class="stage-overlay hidden">
+                    <div class="overlay-card tutorial-card">
+                        <div id="tutorial-card-tag" class="card-tag">📖 โหมดฝึกซ้อม (2 รอบ)</div>
+                        <h2 id="tutorial-card-title">ซ้อมมือก่อนเปิดไลฟ์จริง!</h2>
+                        <p id="tutorial-card-desc" class="tutorial-desc">
+                            ลองสตรีมสั้นๆ 2 รอบเพื่อเรียนรู้ระบบหลัก: การจับเกรียน, การเลือกคอนเทนต์ตามกระแส และการกดขอบคุณโดเนท
+                        </p>
+                        <div id="tutorial-card-steps" class="rules-mini">
+                            <div class="rule-item">1️⃣ <strong>รอบฝึกที่ 1:</strong> เอาเมาส์ชี้ในแชท (แชทจะหยุดเลื่อน) แล้วคลิก <strong>ข้อความเกรียน</strong> เพื่อด่ากลับ — ห้ามคลิกคนดูปกติ!</div>
+                            <div class="rule-item">2️⃣ <strong>รอบฝึกที่ 2:</strong> เลือกคอนเทนต์ให้ตรงกระแส และรีบกด <strong>🙏 ขอบคุณโดเนท</strong> ให้ทันเพื่อรับโบนัส +20%</div>
+                        </div>
+                        <div class="summary-actions">
+                            <button id="btn-tutorial-skip" class="btn-secondary" type="button">ข้ามไปเล่นจริงเลย</button>
+                            <button id="btn-tutorial-start" class="btn-primary" type="button">เริ่มฝึกซ้อม (รอบ 1/2) &rarr;</button>
+                        </div>
+                    </div>
+                </section>
+
                 <!-- 2. Action Selection Overlay -->
                 <section id="overlay-action" class="stage-overlay hidden">
                     <div class="overlay-card action-card">
