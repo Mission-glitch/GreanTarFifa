@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Streamer Rage &amp; Hype — Joop Live</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="game-shell">
+        <div id="game-stage">
+            <!-- LEFT: STREAM AREA -->
+            <main id="stream-area" aria-label="หน้าจอสตรีม">
+                <!-- MAIN MENU (Inside Stream Area so Joop Chat stays visible!) -->
+                <div id="main-menu-screen" class="main-menu-screen">
+                    <div class="menu-floor-glow" aria-hidden="true"></div>
+
+                    <!-- Top Nav Bar (No JOOP logo, No D1 พี่ปุ๋ย chip) -->
+                    <header class="menu-topbar">
+                        <div class="menu-top-left">
+                            <nav class="menu-tabs" aria-label="เมนูหลัก">
+                                <button id="tab-play" class="menu-tab active" type="button">PLAY</button>
+                                <button id="tab-news" class="menu-tab" type="button">ข่าวกระแส</button>
+                                <button id="tab-shop" class="menu-tab" type="button">ร้านค้า</button>
+                            </nav>
+                        </div>
+                        <div class="menu-top-right">
+                            <div class="menu-stat-chip budget">
+                                <span>💰</span>
+                                <strong id="home-budget-val">0</strong><span>฿</span>
+                            </div>
+                            <button id="btn-menu-sound" class="menu-icon-btn" type="button" title="เปิด/ปิดเสียง">🔊</button>
+                        </div>
+                    </header>
+
+                    <!-- VIEW 1: PLAY LOBBY -->
+                    <div id="menu-view-play" class="menu-view menu-view-play">
+                        <!-- Left Column: News + Upgrades + เริ่มสตรีม Button -->
+                        <div class="menu-left-col">
+                            <button id="btn-open-news" class="menu-side-card news-preview-card" type="button">
+                                <div class="side-card-kicker">📰 ข่าวกระแสวันนี้</div>
+                                <div id="news-status-tag" class="side-card-title">กดเพื่อเช็กกระแสก่อนเริ่มสตรีม</div>
+                                <div class="side-card-hint">ดู Daily Event ประจำวัน &rarr;</div>
+                            </button>
+
+                            <div class="menu-side-card upgrades-preview-card">
+                                <div class="side-card-header-row">
+                                    <span class="side-card-kicker">⚙️ อุปกรณ์ &amp; ทีมงาน</span>
+                                    <button id="btn-open-shop" class="side-card-link" type="button">อัปเกรด &rarr;</button>
+                                </div>
+                                <div class="menu-upg-rows">
+                                    <div class="menu-upg-row">
+                                        <span>🖥️ คอม &amp; อุปกรณ์</span>
+                                        <strong id="chip-pc">พื้นฐาน</strong>
+                                    </div>
+                                    <div class="menu-upg-row">
+                                        <span>🎮 คลังเกมใหม่</span>
+                                        <strong id="chip-game">Lv.0</strong>
+                                    </div>
+                                    <div class="menu-upg-row">
+                                        <span>🛡️ มอดดูแลแชท</span>
+                                        <strong id="chip-mod">ยังไม่จ้าง</strong>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <button id="btn-start-day" class="menu-start-btn" type="button">เริ่มสตรีม</button>
+                        </div>
+
+                        <!-- Right/Bottom Hero: พี่ปุ๋ย -->
+                        <div class="menu-hero-right">
+                            <div class="menu-nameplate">
+                                <span id="menu-nameplate-day">DAY 1</span>
+                                <strong>พี่ปุ๋ย</strong>
+                                <span>🎧</span>
+                            </div>
+                            <img
+                                src="assets/streamer_normal.png"
+                                alt="พี่ปุ๋ย"
+                                class="menu-hero-sprite"
+                                draggable="false"
+                            >
+                        </div>
+                    </div>
+
+                    <!-- VIEW 2: NEWS TAB -->
+                    <div id="menu-view-news" class="menu-view menu-subview hidden">
+                        <div class="menu-panel-card">
+                            <div class="card-tag">📰 ข่าวกระแสวงการวันนี้</div>
+                            <h2 id="news-headline">—</h2>
+                            <div class="event-box">
+                                <div class="event-box-label">📢 DAILY EVENT ประจำวันนี้</div>
+                                <h3 id="briefing-event-name">—</h3>
+                                <p id="briefing-event-desc">—</p>
+                            </div>
+                            <div id="news-extra-bullets" class="news-bullets"></div>
+                            <div class="summary-actions">
+                                <button id="btn-news-back" class="btn-secondary" type="button">&larr; กลับหน้า PLAY</button>
+                                <button id="btn-news-start" class="menu-start-btn compact" type="button">เริ่มสตรีม</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- VIEW 3: SHOP TAB -->
+                    <div id="menu-view-shop" class="menu-view menu-subview hidden">
+                        <div class="menu-panel-card">
+                            <div class="home-top-row">
+                                <div>
+                                    <div class="card-tag">🛒 ร้านค้าอัปเกรดงบสตรีม</div>
+                                    <h2>อัปเกรดช่องพี่ปุ๋ย</h2>
+                                </div>
+                                <div class="home-budget-badge">💰 งบคงเหลือ: <strong id="shop-budget-val">0</strong>฿</div>
+                            </div>
+                            <div id="shop-items-list" class="shop-items-list">
+                                <!-- Populated by JS -->
+                            </div>
+                            <button id="btn-shop-back" class="btn-secondary" type="button">&larr; กลับหน้า PLAY</button>
+                        </div>
+                    </div>
+                </div>
+                <!-- Full-bleed Pixel Art Gameplay Background -->
+                <div id="activity-backdrop" class="activity-backdrop">
+                    <img id="stream-bg-img" class="stream-bg-img hidden" src="" alt="หน้าจอเกมที่กำลังสตรีม" draggable="false">
+                    <div id="stream-bg-vignette" class="stream-bg-vignette hidden"></div>
+                    <div id="activity-now-playing" class="activity-now-playing hidden">
+                        <span id="activity-badge" class="activity-badge">LIVE</span>
+                        <span id="activity-title-bar">กำลังเตรียมสตรีม...</span>
+                        <span id="activity-match-tag" class="act-match-tag normal"></span>
+                    </div>
+                </div>
+
+                <!-- Top HUD -->
+                <header id="stream-hud">
+                    <div class="hud-left">
+                        <div class="hud-pill day-pill">
+                            <span id="hud-day">DAY 1</span>
+                            <span class="divider">•</span>
+                            <span id="hud-round">ROUND 1 / 7</span>
+                        </div>
+                        <div id="hud-budget" class="hud-pill budget-pill" title="งบสตรีมสะสม">
+                            💰 งบสตรีม: <span id="budget-amount">0</span>฿
+                        </div>
+                        <div id="hud-event" class="hud-pill event-pill" title="เหตุการณ์ประจำวัน">
+                            📢 <span id="hud-event-name">ยังไม่ดูข่าววันนี้</span>
+                        </div>
+                    </div>
+
+                    <div class="hud-right">
+                        <div class="viewer-counter" aria-live="polite">
+                            <span id="viewer-count">100</span>
+                            <span class="live-dot" aria-hidden="true"></span>
+                        </div>
+                        <div class="goal-subtext">เป้าหมาย: 900+</div>
+                    </div>
+                </header>
+
+                <!-- 15-Second Round Timer Bar -->
+                <div id="timer-container" class="timer-container hidden">
+                    <div class="timer-info">
+                        <span id="timer-activity-label">🔴 ON AIR</span>
+                        <span id="timer-seconds">15.0s</span>
+                    </div>
+                    <div class="timer-track">
+                        <div id="timer-fill" class="timer-fill"></div>
+                    </div>
+                </div>
+
+                <!-- Floating delta popups container -->
+                <div id="floating-popups" aria-hidden="true"></div>
+
+                <!-- Live Donation Alert Popup (Click to thank in time!) -->
+                <div id="donate-alert" class="donate-alert hidden" role="alert">
+                    <div class="donate-header">
+                        <span class="donate-icon">💸</span>
+                        <div class="donate-meta">
+                            <strong id="donate-sender">Yoyoyuyo</strong> โดเนท
+                            <span id="donate-amount" class="donate-money">100฿</span>
+                        </div>
+                    </div>
+                    <div id="donate-msg" class="donate-msg">"เอาไปซื้อเข็มขัดไรเดอร์ครับพี่ปุ๋ย"</div>
+                    <div class="donate-timer-track">
+                        <div id="donate-timer-fill" class="donate-timer-fill"></div>
+                    </div>
+                    <button id="btn-thank-donate" class="btn-thank-donate" type="button">
+                        🙏 ขอบคุณโดเนท! (+คนดู &amp; โบนัส +20%)
+                    </button>
+                </div>
+
+                <!-- Speech Bubble -->
+                <div id="speech-bubble" class="speech-bubble hidden" role="status" aria-live="assertive">
+                    <span id="speech-text"></span>
+                </div>
+
+                <!-- Streamer Sprite (Bottom Right of Stream Area) -->
+                <div id="streamer-container" class="streamer-container">
+                    <img
+                        id="streamer-sprite"
+                        src="assets/streamer_normal.png"
+                        alt="สตรีมเมอร์"
+                        draggable="false"
+                    >
+                </div>
+
+                <!-- PHASE OVERLAYS (Inside Stream Area so Chat stays visible!) -->
+                <!-- 2. Action Selection Overlay -->
+                <section id="overlay-action" class="stage-overlay hidden">
+                    <div class="overlay-card action-card">
+                        <div class="card-tag" id="action-round-tag">ROUND 1 / 7 — เลือกคอนเทนต์</div>
+                        <h2>รอบนี้จะทำคอนเทนต์อะไรดี?</h2>
+                        <p class="action-hint">
+                            📢 อีเวนต์วันนี้: <strong id="action-event-reminder">—</strong>
+                        </p>
+                        <div id="action-grid" class="action-grid">
+                            <!-- Populated by JS -->
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 3. Round Complete Banner -->
+                <section id="overlay-round-end" class="stage-overlay hidden">
+                    <div class="overlay-card round-end-card">
+                        <div class="card-tag" id="round-end-tag">จบรอบที่ 1</div>
+                        <h2 id="round-end-title">รอบนี้ผ่านไปด้วยดี!</h2>
+                        <p id="round-end-desc">—</p>
+                        <div class="round-end-stats">
+                            <div class="mini-stat">
+                                <span class="label">คนดูรอบนี้</span>
+                                <span id="round-end-delta" class="val">+0</span>
+                            </div>
+                            <div class="mini-stat">
+                                <span class="label">ด่าเกรียนถูก</span>
+                                <span id="round-end-hits" class="val good">0</span>
+                            </div>
+                            <div class="mini-stat">
+                                <span class="label">ด่าผิดตัว</span>
+                                <span id="round-end-misses" class="val bad">0</span>
+                            </div>
+                        </div>
+                        <button id="btn-next-round" class="btn-primary">ไปรอบถัดไป &rarr;</button>
+                    </div>
+                </section>
+
+                <!-- 3.5 Baby Crying Event Overlay (1/8 chance, max once/day) -->
+                <section id="overlay-baby-event" class="stage-overlay hidden">
+                    <div class="overlay-card baby-card">
+                        <div class="card-tag baby-tag">👶 อีเวนต์พิเศษ — ลูกสาวตื่น!</div>
+                        <h2>แง้~~!! ลูกสาวพี่ปุ๋ยตื่นกลางไลฟ์!</h2>
+                        <p id="baby-event-desc">
+                            ลูกสาวคนเล็กเผลอตื่นขึ้นมาร้องไห้กลางดึก พี่ปุ๋ยต้องรีบลุกไปกล่อมลูกก่อน ทำให้เสียรอบสตรีมนี้ไป 1 รอบฟรีๆ!
+                        </p>
+                        <div class="baby-note">
+                            💡 เกิดได้สูงสุด 1 ครั้งต่อวัน (โอกาส 1 ใน 8) — คนดูเข้าใจพ่อบ้านดีเด่น ไม่มีใครโกรธครับ
+                        </div>
+                        <button id="btn-baby-continue" class="btn-primary">กล่อมลูกเสร็จแล้ว กลับมาสตรีมต่อ &rarr;</button>
+                    </div>
+                </section>
+
+                <!-- 4. End of Day Summary Overlay -->
+                <section id="overlay-summary" class="stage-overlay hidden">
+                    <div class="overlay-card summary-card">
+                        <div id="summary-badge" class="summary-badge">MISSION COMPLETE</div>
+                        <h2 id="summary-title">จบสตรีมประจำวัน!</h2>
+                        <p id="summary-subtitle">—</p>
+
+                        <div class="summary-grid">
+                            <div class="summary-stat">
+                                <span class="label">ยอดคนดูสุดท้าย</span>
+                                <span id="sum-final-viewers" class="value">0</span>
+                            </div>
+                            <div class="summary-stat">
+                                <span class="label">ยอดคนดูสูงสุด</span>
+                                <span id="sum-peak-viewers" class="value">0</span>
+                            </div>
+                            <div class="summary-stat">
+                                <span class="label">ด่าเกรียนถูก</span>
+                                <span id="sum-correct" class="value good">0</span>
+                            </div>
+                            <div class="summary-stat">
+                                <span class="label">ด่าผิด (ขอโทษ)</span>
+                                <span id="sum-wrong" class="value bad">0</span>
+                            </div>
+                            <div class="summary-stat wide">
+                                <span class="label">คอนเทนต์ที่ทำกระแสได้ดีที่สุด</span>
+                                <span id="sum-best-activity" class="value accent">—</span>
+                            </div>
+                            <div class="summary-stat wide">
+                                <span class="label">💰 รายได้เข้า "งบสตรีม" วันนี้ (ค่าไลฟ์ + โดเนท)</span>
+                                <span id="sum-budget-earned" class="value good">+0฿</span>
+                            </div>
+                        </div>
+
+                        <div class="summary-actions">
+                            <button id="btn-next-day" class="btn-primary">กลับหน้าหลัก / อัปเกรดวันถัดไป &rarr;</button>
+                            <button id="btn-retry-day" class="btn-secondary">เล่นวันนี้อีกครั้ง</button>
+                        </div>
+                    </div>
+                </section>
+            </main>
+
+            <!-- BLUE DIVIDER + RIGHT: CHAT AREA ("Joop") -->
+            <aside id="chat-panel" aria-label="ช่องแชท Joop">
+                <div class="chat-header">Joop</div>
+
+                <div id="chat-status-bar" class="chat-status-bar">
+                    <span id="chat-mode-hint">รอเริ่มรอบสตรีม...</span>
+                    <span id="combo-badge" class="combo-badge hidden">COMBO x0</span>
+                </div>
+
+                <div id="chat-feed-wrap" class="chat-feed-wrap">
+                    <div id="chat-feed" class="chat-feed" role="log" aria-live="polite">
+                        <div class="chat-msg system-msg">
+                            <span class="chat-user" style="color: #f1c40f;">chat001:</span>
+                            <span class="chat-text">พี่ปุ๋ยฮะๆ</span>
+                        </div>
+                    </div>
+                    <button id="btn-scroll-bottom" class="btn-scroll-bottom hidden" type="button">
+                        ⬇️ มีแชทใหม่ (เลื่อนลงล่างสุด)
+                    </button>
+                </div>
+
+                <div class="chat-footer">
+                    <span class="footer-tip">คลิกข้อความเกรียนเพื่อด่ากลับ</span>
+                    <button id="btn-sound" class="btn-sound" title="เปิด/ปิดเสียงเอฟเฟกต์">🔊 เสียง: เปิด</button>
+                </div>
+            </aside>
+        </div>
+    </div>
+
+    <script src="game.js"></script>
+</body>
+</html>
